@@ -280,6 +280,11 @@ function ensureKeyframe(project: Project, layer: Layer, frame: number): { layer:
   const idx = findKeyframeIndex(layer, frame)
   const previous = idx >= 0 ? layer.frames[idx] : null
   const keyframe = createKeyframe(frame, previous ? cloneShapes(previous.shapes) : [], previous ? cloneBones(previous.bones) : [])
+  let nextStart = project.totalFrames
+  for (let i = frame + 1; i < layer.frames.length; i++) {
+    if (layer.frames[i]) { nextStart = i; break }
+  }
+  keyframe.duration = Math.max(1, nextStart - frame)
   if (previous) {
     keyframe.tween = previous.tween
     keyframe.ease = previous.ease

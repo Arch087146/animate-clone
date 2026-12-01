@@ -94,6 +94,7 @@ function stickFigure(): Project {
     })
 
   const first = createKeyframe(0, shapes, pose(0.5))
+  first.duration = 16
   layer.frames[0] = first
   const mid = createKeyframe(16, shapes, pose(-0.5))
   mid.tween = 'motion'
@@ -130,7 +131,8 @@ function walkCycle(): Project {
   })
   ;[0, 12, 24, 36].forEach((start, i) => {
     const kf = createKeyframe(start, shapes, pose([0.9, 0, -0.9, 0][i]))
-    if (i < 3) { kf.tween = 'motion'; kf.duration = 12 }
+    if (i < 3) kf.tween = 'motion'
+    kf.duration = 12
     layer.frames[start] = kf
   })
   return {
@@ -146,16 +148,18 @@ function logoSting(): Project {
     text: 'YOUR LOGO', fontSize: 62, fill: '#1473e6', stroke: 'none', strokeWidth: 0, opacity: 0,
   })
   const first = createKeyframe(0, [{ ...text, opacity: 0, width: 40 }])
+  first.duration = 12
   layer.frames[0] = first
   const mid = createKeyframe(12, [{ ...text, opacity: 1, width: 420 }])
   mid.tween = 'shape'
-  mid.duration = 12
+  mid.duration = 24
   layer.frames[12] = mid
   const hold = createKeyframe(36, [{ ...text, opacity: 1 }])
   hold.duration = 12
   layer.frames[36] = hold
   const end = createKeyframe(48, [{ ...text, opacity: 0 }])
   end.tween = 'motion'
+  end.duration = 12
   layer.frames[48] = end
   return {
     name: 'Logo Sting', width: 800, height: 450, fps: 30, totalFrames: 60,
@@ -169,6 +173,7 @@ function sunrise(): Project {
   const ground = createShape({ name: 'Ground', type: 'rectangle', x: 0, y: 380, width: 800, height: 70, fill: '#2e7d32', stroke: 'none', strokeWidth: 0 })
   const cloud = createShape({ name: 'Cloud', type: 'oval', x: 80, y: 90, width: 150, height: 55, fill: '#ffffff', stroke: 'none', strokeWidth: 0, opacity: 0.85 })
   const first = createKeyframe(0, [sun, ground, cloud])
+  first.duration = 45
   layer.frames[0] = first
   const mid = createKeyframe(45, [{ ...sun, x: 340, y: 160 }, ground, { ...cloud, x: 480 }])
   mid.tween = 'motion'

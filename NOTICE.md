@@ -33,4 +33,17 @@ The two “Basic Pen” presets are generated directly in `src/brushes.ts` from 
 application's own brush engine. They contain no third-party artwork and need no
 external attribution.
 
+## Handwritten UI fonts
+
+Simple Mode uses two fonts from Google Fonts, both licensed under the SIL Open
+Font License 1.1:
+
+- **Balsamiq Sans** by Balsamiq Studios — `public/fonts/BalsamiqSans-Regular.ttf`
+  and `BalsamiqSans-Bold.ttf` (see `public/fonts/OFL-BalsamiqSans.txt`).
+- **Amatic SC** by Vernon Adams, Ben Nathan, and Thomas Jockin —
+  `public/fonts/AmaticSC-Bold.ttf` (see `public/fonts/OFL-AmaticSC.txt`).
+
+The fonts are used for the hand-drawn Simple Mode interface. No app-specific
+artwork, textures, mascots, or other assets from third-party apps are bundled.
+
 No proprietary or closed-source application assets are included.

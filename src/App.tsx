@@ -149,7 +149,7 @@ export default function App() {
   }, [dispatch])
 
   return (
-    <div className={`app-shell ${state.theme === 'dark' ? 'dark' : ''}`}>
+    <div className={`app-shell ${state.theme === 'dark' ? 'dark' : ''} ${state.screen === 'editor' && state.mode === 'simple' ? 'simple-mode' : ''}`}>
       {state.screen === 'home' && <HomeScreen />}
 
       {state.screen === 'editor' && state.mode === 'simple' && <SimpleMode />}

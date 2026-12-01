@@ -336,7 +336,9 @@ export const createInitialProject = (): Project => {
     b.id === 'bone_leg' ? { ...b, x2: 430, y2: 330 } : b.id === 'bone_arm' ? { ...b, x2: 375, y2: 215 } : b,
   )
 
-  layer.frames[0] = createKeyframe(0, [ground, ball], bones)
+  const first = createKeyframe(0, [ground, ball], bones)
+  first.duration = 20
+  layer.frames[0] = first
 
   const mid = createKeyframe(20, [
     { ...ground, id: ground.id },
