@@ -736,7 +736,9 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
         dispatch({ type: 'SET_SELECTION', selection: { layerId: poseLayerId, shapeId: null, boneId: bone.id } })
         if (!bone.locked) {
           dispatch({ type: 'BEGIN_TRANSFORM' })
-          if (poseBone.onJoint && poseBone.part === 'head') {
+          if (settings.poseMode === 'character') {
+            dragRef.current = { kind: 'rigTranslate', bones: poseBones, shapes: poseShapes, start: { x: p.x, y: p.y }, layerId: poseLayerId }
+          } else if (poseBone.onJoint && poseBone.part === 'head') {
             dragRef.current = { kind: 'boneTranslate', bone, bones: poseBones, shapes: poseShapes, start: { x: p.x, y: p.y }, layerId: poseLayerId }
           } else {
             dragRef.current = {
