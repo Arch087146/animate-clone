@@ -219,7 +219,7 @@ export const createToolSettings = (): ToolSettings => ({
   motionPathSpeed: 1,
   motionPathUseDrawingSpeed: true,
   motionPathOrient: false,
-  poseMode: 'part',
+  poseMode: 'character',
   poseSpeed: 1,
   playbackMode: 'loop',
   symmetry: 'off',

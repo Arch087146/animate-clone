@@ -159,6 +159,16 @@ export function SimpleMode() {
   const stripRef = useRef<HTMLDivElement>(null)
   const activeFrameRef = useRef<HTMLButtonElement | null>(null)
 
+  // Start Simple Mode posing one limb at a time (Animate's default); the
+  // whole-character mode stays available in the Armature box.
+  useEffect(() => {
+    if (state.toolSettings.poseMode !== 'part') {
+      dispatch({ type: 'SET_TOOL_SETTING', key: 'poseMode', value: 'part' })
+    }
+    // Only when the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Keep thumbnails a beat behind the live drawing so a stroke never waits on them.
   useEffect(() => {
     const timer = window.setTimeout(() => setThumbProject(project), 220)
