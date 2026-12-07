@@ -290,7 +290,10 @@ export const createKeyframe = (start: number, shapes: Shape[] = [], bones: Bone[
 
 export const createLayer = (name: string, totalFrames: number, index = 0): Layer => {
   const frames: (Keyframe | null)[] = Array(totalFrames).fill(null)
-  frames[0] = createKeyframe(0, [])
+  // The first keyframe holds until the next keyframe (or the end of the
+  // timeline). Leaving it at the 1-frame default made everything after frame 1
+  // render blank on fresh documents.
+  frames[0] = { ...createKeyframe(0, []), duration: Math.max(1, totalFrames) }
   return {
     id: uid('layer'),
     name,

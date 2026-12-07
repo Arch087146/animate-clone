@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getBrush, smoothPoints } from '../brushes'
 import { drawBones, drawPointSelection, drawSelection, drawShape, drawShapeOutline } from '../draw'
 import { useStore } from '../store'
-import { createShape, type Bone, type Point, type Shape, uid } from '../types'
-import { distanceToSegment, findKeyframeIndex, getActiveKeyframe, getRenderBones, getRenderShapes, pointInShape, shapeBounds } from '../utils'
+import { createShape, type Bone, type Layer, type Point, type Shape, uid } from '../types'
+import { distanceToSegment, findKeyframeIndex, getActiveKeyframe, getBonePoses, getRenderBones, getRenderShapes, pointInShape, shapeBounds } from '../utils'
 import { ToolOptions } from './ToolOptions'
 
 type DragMode =
@@ -12,7 +12,7 @@ type DragMode =
   | { kind: 'path'; id: string; points: Point[]; raw: Point; anchor: Point }
   | { kind: 'lasso'; points: Point[] }
   | { kind: 'erase'; points: Point[] }
-  | { kind: 'boneDraw'; start: Point; parentId: string | null }
+  | { kind: 'boneDraw'; start: Point; parentId: string | null; layerId: string }
   | { kind: 'rigTranslate'; bones: Bone[]; shapes: Shape[]; start: Point; layerId: string }
   | { kind: 'boneRotate'; bone: Bone; bones: Bone[]; shapes: Shape[]; lastAngle: number; totalAngle: number; layerId: string }
   | { kind: 'boneTranslate'; bone: Bone; bones: Bone[]; shapes: Shape[]; start: Point; layerId: string }
@@ -156,11 +156,6 @@ function normalizedAngle(value: number) {
   while (a > Math.PI) a -= Math.PI * 2
   while (a < -Math.PI) a += Math.PI * 2
   return a
-}
-
-function selectedNear(bone: Bone, selectedId: string | null | undefined, p: Point, zoom: number) {
-  if (bone.id !== selectedId) return false
-  return distanceToSegment(p, { x: bone.x1, y: bone.y1 }, { x: bone.x2, y: bone.y2 }) <= 12 / zoom
 }
 
 function posepick(p: Point, bones: Bone[], zoom: number): { bone: Bone; onJoint: boolean; part: 'head' | 'tail' | 'body' } | null {
@@ -401,34 +396,47 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     return null
   }
 
-  const pickBone = (p: Point): Bone | null => {
-    const bones = getRenderBones(project, currentFrame)
+  const pickBone = (p: Point): { bone: Bone; layerId: string } | null => {
     const tol = 10 / zoom
-    for (const bone of [...bones].reverse()) {
-      if (Math.hypot(p.x - bone.x2, p.y - bone.y2) <= tol || Math.hypot(p.x - bone.x1, p.y - bone.y1) <= tol) return bone
-    }
-    for (const bone of [...bones].reverse()) {
-      const dx = bone.x2 - bone.x1
-      const dy = bone.y2 - bone.y1
-      const len2 = dx * dx + dy * dy || 1
-      const t = Math.max(0, Math.min(1, ((p.x - bone.x1) * dx + (p.y - bone.y1) * dy) / len2))
-      if (Math.hypot(p.x - (bone.x1 + t * dx), p.y - (bone.y1 + t * dy)) <= tol) return bone
+    for (const layer of [...project.layers].reverse()) {
+      if (!layer.visible || layer.locked) continue
+      const bones = [...getBonePoses(layer, currentFrame).values()].map((pose) => pose.bone)
+      for (const bone of [...bones].reverse()) {
+        if (Math.hypot(p.x - bone.x2, p.y - bone.y2) <= tol || Math.hypot(p.x - bone.x1, p.y - bone.y1) <= tol) return { bone, layerId: layer.id }
+      }
+      for (const bone of [...bones].reverse()) {
+        const dx = bone.x2 - bone.x1
+        const dy = bone.y2 - bone.y1
+        const len2 = dx * dx + dy * dy || 1
+        const t = Math.max(0, Math.min(1, ((p.x - bone.x1) * dx + (p.y - bone.y1) * dy) / len2))
+        if (Math.hypot(p.x - (bone.x1 + t * dx), p.y - (bone.y1 + t * dy)) <= tol) return { bone, layerId: layer.id }
+      }
     }
     return null
   }
 
-  const findSnapJoint = (p: Point): { point: Point; bone: Bone } | null => {
-    const bones = getRenderBones(project, currentFrame)
+  const findSnapJoint = (p: Point, onlyLayerId?: string): { point: Point; bone: Bone; layerId: string } | null => {
     const tol = 14 / zoom
-    let best: { point: Point; bone: Bone; d: number } | null = null
-    for (const bone of bones) {
-      for (const point of [{ x: bone.x2, y: bone.y2 }, { x: bone.x1, y: bone.y1 }]) {
-        const d = Math.hypot(p.x - point.x, p.y - point.y)
-        if (d <= tol && (!best || d < best.d)) best = { point, bone, d }
+    let best: { point: Point; bone: Bone; layerId: string; d: number } | null = null
+    for (const layer of project.layers) {
+      if (!layer.visible || layer.locked) continue
+      if (onlyLayerId && layer.id !== onlyLayerId) continue
+      for (const pose of getBonePoses(layer, currentFrame).values()) {
+        const bone = pose.bone
+        for (const point of [{ x: bone.x2, y: bone.y2 }, { x: bone.x1, y: bone.y1 }]) {
+          const d = Math.hypot(p.x - point.x, p.y - point.y)
+          if (d <= tol && (!best || d < best.d)) best = { point, bone, layerId: layer.id, d }
+        }
       }
     }
-    return best ? { point: best.point, bone: best.bone } : null
+    return best ? { point: best.point, bone: best.bone, layerId: best.layerId } : null
   }
+
+  /** Bones and artwork as they appear on the current frame (interpolated). */
+  const renderedLayer = (layer: Layer) => ({
+    bones: [...getBonePoses(layer, currentFrame).values()].map((pose) => pose.bone),
+    shapes: getRenderShapes({ ...project, layers: [layer] }, currentFrame).map((r) => r.shape),
+  })
 
   const detectHandle = (p: Point, shape: Shape): string | null => {
     const b = shapeBounds(shape)
@@ -593,11 +601,14 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     }
 
     if (tool === 'bone') {
-      const bones = getRenderBones(project, currentFrame)
-      const near = pickBone(p)
-      const layerId = selection.layerId ?? project.layers[0]?.id ?? ''
+      const hit = pickBone(p)
+      const near = hit?.bone ?? null
+      const layerId = hit?.layerId ?? selection.layerId ?? project.layers[0]?.id ?? ''
       const layer = project.layers.find((l) => l.id === layerId)
-      const shapes = getActiveKeyframe(layer!, currentFrame)?.shapes ?? []
+      const { bones, shapes } = layer ? renderedLayer(layer) : { bones: [], shapes: [] }
+      if (hit && hit.layerId !== selection.layerId) {
+        dispatch({ type: 'SET_SELECTION', selection: { layerId: hit.layerId, shapeId: null, boneId: hit.bone.id } })
+      }
       const onHead = near && Math.hypot(p.x - near.x1, p.y - near.y1) <= 11 / zoom
       const onTail = near && Math.hypot(p.x - near.x2, p.y - near.y2) <= 11 / zoom
 
@@ -611,7 +622,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
         }
         setDraftBone(newBone)
         setSnapJoint(null)
-        dragRef.current = { kind: 'boneDraw', start, parentId: null }
+        dragRef.current = { kind: 'boneDraw', start, parentId: null, layerId }
         return
       }
 
@@ -627,7 +638,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
         setDraftBone(newBone)
         setSnapJoint(null)
         dispatch({ type: 'SET_SELECTION', selection: { layerId, shapeId: null, boneId: near.id } })
-        dragRef.current = { kind: 'boneDraw', start, parentId: near.id }
+        dragRef.current = { kind: 'boneDraw', start, parentId: near.id, layerId }
         return
       }
 
@@ -640,8 +651,9 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
         return
       }
 
-      // Dragging the head joint or the bone body poses the rig.
-      if (near && (onHead || selectedNear(near, selection.boneId, p, zoom))) {
+      // Clicking an existing bone selects it; dragging the body rotates it and
+      // dragging the head joint translates it. (Children follow.)
+      if (near) {
         dispatch({ type: 'SET_SELECTION', selection: { layerId, shapeId: selection.shapeId ?? null, boneId: near.id } })
         if (!near.locked) {
           dispatch({ type: 'BEGIN_TRANSFORM' })
@@ -670,7 +682,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
       }
       setDraftBone(newBone)
       setSnapJoint(null)
-      dragRef.current = { kind: 'boneDraw', start: { x: p.x, y: p.y }, parentId: null }
+      dragRef.current = { kind: 'boneDraw', start: { x: p.x, y: p.y }, parentId: null, layerId }
       return
     }
 
@@ -689,10 +701,13 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
       // priority when you grab a joint, so rigging still works over artwork.
       const poseLayerId = selection.layerId ?? project.layers[0]?.id ?? ''
       const poseLayer = project.layers.find((l) => l.id === poseLayerId)
-      const poseBones = poseLayer ? (getActiveKeyframe(poseLayer, currentFrame)?.bones ?? []) : []
-      const poseShapes = poseLayer ? (getActiveKeyframe(poseLayer, currentFrame)?.shapes ?? []) : []
+      const poseState = poseLayer ? renderedLayer(poseLayer) : { bones: [], shapes: [] }
+      const poseBones = poseState.bones
+      const poseShapes = poseState.shapes
       const poseBone = posepick(p, poseBones, zoom)
-      if (poseBone && (poseBone.onJoint || !picked)) {
+      // A bone sitting over its artwork still wins the click, just like
+      // Animate: grab a limb to pose it instead of dragging the whole drawing.
+      if (poseBone) {
         const bone = poseBone.bone
         dispatch({ type: 'SET_SELECTION', selection: { layerId: poseLayerId, shapeId: null, boneId: bone.id } })
         if (!bone.locked) {
@@ -778,7 +793,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
       const snap = findSnapJoint(p)
       setSnapJoint(snap?.point ?? null)
       const near = pickBone(p)
-      e.currentTarget.style.cursor = snap ? 'crosshair' : near ? (near.locked ? 'not-allowed' : 'grab') : 'crosshair'
+      e.currentTarget.style.cursor = snap ? 'crosshair' : near ? (near.bone.locked ? 'not-allowed' : 'grab') : 'crosshair'
     } else if (tool === 'bone' && drag.kind !== 'none') {
       e.currentTarget.style.cursor = drag.kind === 'boneTranslate' || drag.kind === 'rigTranslate' ? 'grabbing' : 'crosshair'
     }
@@ -800,7 +815,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
       const points = drag.origin.points!.map((pt, i) => (i === drag.index ? p : pt))
       dispatch({ type: 'UPDATE_SHAPE', layerId: drag.layerId, shapeId: drag.origin.id, patch: { points } })
     } else if (drag.kind === 'boneDraw') {
-      const snap = findSnapJoint(p)
+      const snap = findSnapJoint(p, drag.layerId)
       const connect = snap && snap.bone.id !== drag.parentId ? snap : null
       const end = connect ? connect.point : p
       setSnapJoint(connect?.point ?? null)
@@ -819,7 +834,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
       const shapePatches = drag.shapes
         .filter((s) => s.boneId)
         .map((s) => ({ id: s.id, patch: translateShape(s, dx, dy) }))
-      dispatch({ type: 'SET_BONES', bones, shapePatches })
+      dispatch({ type: 'SET_BONES', bones, shapePatches, layerId: drag.layerId })
     } else if (drag.kind === 'boneRotate') {
       let pointerAngle = Math.atan2(p.y - drag.bone.y1, p.x - drag.bone.x1)
       if (e.shiftKey) pointerAngle = Math.round(pointerAngle / (Math.PI / 12)) * (Math.PI / 12)
@@ -843,7 +858,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
       const shapePatches = drag.shapes
         .filter((s) => s.boneId && movedIds.has(s.boneId))
         .map((s) => ({ id: s.id, patch: rotateShapeAround(s, origin, total) }))
-      dispatch({ type: 'SET_BONES', bones, shapePatches })
+      dispatch({ type: 'SET_BONES', bones, shapePatches, layerId: drag.layerId })
     } else if (drag.kind === 'boneTranslate') {
       let dx = p.x - drag.start.x
       let dy = p.y - drag.start.y
@@ -856,7 +871,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
       const shapePatches = drag.shapes
         .filter((s) => s.boneId && movedIds.has(s.boneId))
         .map((s) => ({ id: s.id, patch: translateShape(s, dx, dy) }))
-      dispatch({ type: 'SET_BONES', bones, shapePatches })
+      dispatch({ type: 'SET_BONES', bones, shapePatches, layerId: drag.layerId })
     } else if (drag.kind === 'motionPathDraw') {
       const last = drag.points[drag.points.length - 1]
       if (Math.hypot(p.x - last.x, p.y - last.y) < 2 / zoom) return
@@ -958,7 +973,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     }
     if (drag.kind === 'boneDraw' && draftBone) {
       if (Math.hypot(draftBone.x2 - draftBone.x1, draftBone.y2 - draftBone.y1) > 6) {
-        dispatch({ type: 'ADD_BONE', bone: draftBone })
+        dispatch({ type: 'ADD_BONE', bone: draftBone, layerId: drag.layerId })
       }
       setDraftBone(null)
     }

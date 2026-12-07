@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
 import {
   createInitialProject,
   createKeyframe,
@@ -23,7 +23,7 @@ import {
 import { normalizeProject, preloadProjectImages } from './io'
 import { addRecent } from './recents'
 import { createTemplateProject, type CanvasPreset } from './templates'
-import { distanceToSegment, findKeyframeIndex, getActiveKeyframe } from './utils'
+import { distanceToSegment, findKeyframeIndex, getActiveKeyframe, getRenderBones, getRenderShapes } from './utils'
 
 export type Action =
   | { type: 'SET_TOOL'; tool: ToolId }
@@ -60,8 +60,8 @@ export type Action =
   | { type: 'ARRANGE_SHAPE'; layerId: string; shapeId: string; direction: 'front' | 'back' }
   | { type: 'COPY_SHAPE'; layerId: string; shapeId: string }
   | { type: 'PASTE_SHAPE' }
-  | { type: 'ADD_BONE'; bone: Bone }
-  | { type: 'SET_BONES'; bones: Bone[]; shapePatches?: { id: string; patch: Partial<Shape> }[] }
+  | { type: 'ADD_BONE'; bone: Bone; layerId?: string }
+  | { type: 'SET_BONES'; bones: Bone[]; shapePatches?: { id: string; patch: Partial<Shape> }[]; layerId?: string }
   | { type: 'DELETE_BONE'; boneId: string }
   | { type: 'SET_BONE_PROP'; boneId: string; patch: Partial<Bone> }
   | { type: 'BIND_SHAPES_TO_BONES' }
@@ -279,7 +279,18 @@ function ensureKeyframe(project: Project, layer: Layer, frame: number): { layer:
 
   const idx = findKeyframeIndex(layer, frame)
   const previous = idx >= 0 ? layer.frames[idx] : null
-  const keyframe = createKeyframe(frame, previous ? cloneShapes(previous.shapes) : [], previous ? cloneBones(previous.bones) : [])
+  // When auto-keying on an in-between frame, start from the pose that is
+  // actually on screen (interpolated bones and artwork), not the previous
+  // keyframe. Otherwise posing snaps the rig back before the drag begins.
+  let shapes = previous ? cloneShapes(previous.shapes) : []
+  let bones = previous ? cloneBones(previous.bones) : []
+  if (previous && frame > previous.start && (previous.tween !== 'none' || (previous.bones?.length ?? 0) > 0)) {
+    const scoped = { ...project, layers: [layer] }
+    const rendered = new Map(getRenderShapes(scoped, frame).map((r) => [r.shape.id, r.shape]))
+    shapes = previous.shapes.map((s) => ({ ...(rendered.get(s.id) ?? s) }))
+    bones = getRenderBones(scoped, frame)
+  }
+  const keyframe = createKeyframe(frame, shapes, bones)
   let nextStart = project.totalFrames
   for (let i = frame + 1; i < layer.frames.length; i++) {
     if (layer.frames[i]) { nextStart = i; break }
@@ -578,7 +589,7 @@ function reducer(store: Store, action: Action): Store {
     }
 
     case 'ADD_BONE': {
-      const layerId = state.selection.layerId ?? p.layers[0]?.id
+      const layerId = action.layerId ?? state.selection.layerId ?? p.layers[0]?.id
       const layer = p.layers.find((l) => l.id === layerId)
       if (!layer || layer.locked) return store
       const next = mutate(store, (project) => {
@@ -599,7 +610,7 @@ function reducer(store: Store, action: Action): Store {
 
     case 'SET_BONES':
       return mutate(store, (project) => {
-        const layerId = state.selection.layerId ?? project.layers[0]?.id
+        const layerId = action.layerId ?? state.selection.layerId ?? project.layers[0]?.id
         const layer = project.layers.find((l) => l.id === layerId)
         if (!layer) return project
         let working = layer
@@ -982,7 +993,10 @@ function reducer(store: Store, action: Action): Store {
       return withClampedFrame(mutate(store, (project) => ({
         ...project,
         layers: project.layers.map((l) => {
-          const frames = l.frames.map((f, i) => (i === 0 ? createKeyframe(0, f ? cloneShapes(f.shapes) : [], f ? cloneBones(f.bones) : []) : null))
+          const frames = l.frames.map((f, i) => (i === 0 ? {
+            ...createKeyframe(0, f ? cloneShapes(f.shapes) : [], f ? cloneBones(f.bones) : []),
+            duration: Math.max(1, project.totalFrames),
+          } : null))
           return { ...l, frames }
         }),
       }), 'Cleared keyframes'), true)
@@ -1221,6 +1235,18 @@ const StoreContext = createContext<{ state: AppState; dispatch: Dispatch<Action>
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [store, dispatch] = useReducer(reducer, { state: initialState, past: [], future: [], historyLocked: false, transformBase: null })
   const value = useMemo(() => ({ state: store.state, dispatch }), [store.state])
+  // Opt-in hook for automated UI tests (`localStorage.setItem('animate-debug','1')`).
+  useEffect(() => {
+    if (localStorage.getItem('animate-debug') === '1') {
+      ;(window as unknown as { __animate?: unknown }).__animate = {
+        state: store.state,
+        dispatch,
+        store,
+        bones: (frame: number) => getRenderBones(store.state.project, frame),
+        shapes: (frame: number) => getRenderShapes(store.state.project, frame).map((r) => r.shape),
+      }
+    }
+  }, [store])
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 
