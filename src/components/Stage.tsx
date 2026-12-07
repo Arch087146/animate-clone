@@ -229,6 +229,15 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     ctx.clearRect(0, 0, overlay.width, overlay.height)
   }, [])
 
+  const paintStrokeOnOverlay = (shape: Shape) => {
+    const overlay = overlayRef.current
+    if (!overlay) return
+    const ctx = overlay.getContext('2d')
+    if (!ctx) return
+    ctx.setTransform(zoom, 0, 0, zoom, 0, 0)
+    drawShape(ctx, shape)
+  }
+
   const paintLiveStroke = (shape: Shape) => {
     const overlay = overlayRef.current
     if (!overlay) return
@@ -236,15 +245,30 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     if (!ctx) return
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, overlay.width, overlay.height)
-    ctx.setTransform(zoom, 0, 0, zoom, 0, 0)
-    drawShape(ctx, shape)
+    paintStrokeOnOverlay(shape)
   }
+
+  /** Mirror axes for the Simple Mode symmetry guide. */
+  const symmetryAxes = (): ((p: Point) => Point)[] => {
+    if (state.mode !== 'simple') return []
+    const mode = settings.symmetry
+    if (!mode || mode === 'off') return []
+    const axes: ((p: Point) => Point)[] = []
+    if (mode === 'vertical' || mode === 'both') axes.push((p) => ({ x: project.width - p.x, y: p.y }))
+    if (mode === 'horizontal' || mode === 'both') axes.push((p) => ({ x: p.x, y: project.height - p.y }))
+    if (mode === 'both') axes.push((p) => ({ x: project.width - p.x, y: project.height - p.y }))
+    return axes
+  }
+
+  const mirroredStrokes = (points: Point[], id: string): Shape[] =>
+    symmetryAxes().map((mirror, index) => makeStrokeShape(points.map(mirror), `${id}_sym${index}`))
 
   const flushPathDraft = () => {
     pathDraftFrameRef.current = null
     const pending = pendingPathDraftRef.current
     if (!pending) return
     paintLiveStroke(makeStrokeShape(pending.points, pending.id))
+    for (const mirror of mirroredStrokes(pending.points, pending.id)) paintStrokeOnOverlay(mirror)
   }
 
   useEffect(() => () => {
@@ -947,6 +971,9 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     }
     if (drag.kind === 'path' && drag.points.length > 1) {
       dispatch({ type: 'ADD_SHAPE', shape: makeStrokeShape(drag.points, drag.id) })
+      for (const mirror of mirroredStrokes(drag.points, drag.id)) {
+        dispatch({ type: 'ADD_SHAPE', shape: { ...mirror, id: uid('shape') } })
+      }
     }
     if (drag.kind === 'motionPathDraw' && drag.points.length > 1) {
       dispatch({ type: 'SET_MOTION_PATH', layerId: drag.layerId, shapeId: drag.shapeId, points: drag.points, times: drag.times })

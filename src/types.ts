@@ -193,6 +193,10 @@ export interface ToolSettings {
   motionPathOrient: boolean
   poseMode: 'character' | 'part'
   poseSpeed: number
+  /** How Simple Mode plays the scene. */
+  playbackMode: 'loop' | 'once' | 'pingpong'
+  /** Mirror strokes across the paper while drawing in Simple Mode. */
+  symmetry: 'off' | 'vertical' | 'horizontal' | 'both'
 }
 
 export const createToolSettings = (): ToolSettings => ({
@@ -217,6 +221,8 @@ export const createToolSettings = (): ToolSettings => ({
   motionPathOrient: false,
   poseMode: 'character',
   poseSpeed: 1,
+  playbackMode: 'loop',
+  symmetry: 'off',
 })
 
 export interface AppState {

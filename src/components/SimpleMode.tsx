@@ -55,6 +55,32 @@ const KRITA_CATEGORY_CHIPS = BRUSH_CATEGORIES
 
 const COLORS = ['#2f2a25', '#fffaf0', '#e94f37', '#f28c38', '#f2c14e', '#5a9e5a', '#46b5a7', '#3e7cb1', '#7a5c9e', '#d96a8b', '#a97452', '#ff8a5c']
 
+const PAPER_COLORS: { color: string; label: string }[] = [
+  { color: '#ffffff', label: 'White' },
+  { color: '#fffdf6', label: 'Cream' },
+  { color: '#f6efe0', label: 'Ivory' },
+  { color: '#efe1c8', label: 'Warm' },
+  { color: '#e7f0f5', label: 'Sky' },
+  { color: '#dfe8dc', label: 'Sage' },
+  { color: '#f3e4e8', label: 'Rose' },
+  { color: '#2a2622', label: 'Ink' },
+]
+
+const SYMMETRY_OPTIONS: { value: 'off' | 'vertical' | 'horizontal' | 'both'; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'vertical', label: 'Left ↔ right' },
+  { value: 'horizontal', label: 'Top ↕ bottom' },
+  { value: 'both', label: 'Four-way' },
+]
+
+const PLAYBACK_LABELS: Record<'loop' | 'once' | 'pingpong', string> = {
+  loop: 'Loop',
+  once: 'Once',
+  pingpong: 'Pong',
+}
+
+const PLAYBACK_ORDER: ('loop' | 'once' | 'pingpong')[] = ['loop', 'pingpong', 'once']
+
 type PopoverKind = 'more' | 'color' | 'layers' | null
 
 /** A tiny paper thumbnail of one frame. Only paints when it is near the viewport. */
@@ -161,6 +187,62 @@ export function SimpleMode() {
     activeFrameRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
   }, [currentFrame])
 
+  const directionRef = useRef(1)
+
+  // Simple Mode has no Timeline panel mounted, so it owns its playback clock.
+  useEffect(() => {
+    if (!state.playing) {
+      directionRef.current = 1
+      return
+    }
+    const mode = settings.playbackMode ?? 'loop'
+    const lastFrame = Math.max(0, project.totalFrames - 1)
+    const id = window.setInterval(() => {
+      if (lastFrame === 0) {
+        if (mode === 'once') dispatch({ type: 'SET_PLAYING', playing: false })
+        return
+      }
+      const next = currentFrame + directionRef.current
+      if (next > lastFrame) {
+        if (mode === 'pingpong') {
+          directionRef.current = -1
+          dispatch({ type: 'SET_CURRENT_FRAME', frame: Math.max(0, lastFrame - 1) })
+        } else if (mode === 'loop') {
+          dispatch({ type: 'SET_CURRENT_FRAME', frame: 0 })
+        } else {
+          dispatch({ type: 'SET_PLAYING', playing: false })
+          dispatch({ type: 'SET_CURRENT_FRAME', frame: lastFrame })
+        }
+      } else if (next < 0) {
+        directionRef.current = 1
+        dispatch({ type: 'SET_CURRENT_FRAME', frame: Math.min(lastFrame, 1) })
+      } else {
+        dispatch({ type: 'SET_CURRENT_FRAME', frame: next })
+      }
+    }, 1000 / Math.max(1, project.fps))
+    return () => window.clearInterval(id)
+  }, [state.playing, currentFrame, project.totalFrames, project.fps, settings.playbackMode, dispatch])
+
+  const cyclePlayback = () => {
+    const current = settings.playbackMode ?? 'loop'
+    const next = PLAYBACK_ORDER[(PLAYBACK_ORDER.indexOf(current) + 1) % PLAYBACK_ORDER.length]
+    dispatch({ type: 'SET_TOOL_SETTING', key: 'playbackMode', value: next })
+    if (state.loop !== (next === 'loop')) dispatch({ type: 'TOGGLE', key: 'loop' })
+  }
+
+  const toggleSmooth = () => {
+    if (!kf) return
+    dispatch({ type: 'SET_KEYFRAME_TWEEN', tween: kf.tween === 'none' ? 'motion' : 'none' })
+  }
+
+  const setPaper = (color: string) => {
+    dispatch({ type: 'SET_PROJECT_PROP', prop: 'backgroundColor', value: color })
+  }
+
+  const setSymmetry = (value: 'off' | 'vertical' | 'horizontal' | 'both') => {
+    dispatch({ type: 'SET_TOOL_SETTING', key: 'symmetry', value })
+  }
+
   const chooseTool = (id: ToolId) => {
     dispatch({ type: 'SET_TOOL', tool: id })
     setPopover(null)
@@ -258,7 +340,7 @@ export function SimpleMode() {
               <Icon name={state.playing ? 'stop' : 'play'} size={16} />
               <span>{state.playing ? 'Stop' : 'Play'}</span>
             </button>
-            <button className={`simple-icon-btn ${state.loop ? 'active' : ''}`} title="Loop playback" aria-label="Toggle loop" onClick={() => dispatch({ type: 'TOGGLE', key: 'loop' })}><Icon name="redo" size={17} /></button>
+            <button className={`simple-icon-btn ${settings.playbackMode === 'loop' ? 'active' : ''}`} title={`Playback: ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']} — click to change`} aria-label={`Playback ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']}`} onClick={cyclePlayback}><Icon name="redo" size={17} /></button>
             <button className="simple-icon-btn" title={state.theme === 'dark' ? 'Switch to paper theme' : 'Switch to ink theme'} aria-label="Switch theme" onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={17} /></button>
           </div>
           <button className="simple-pro-btn" title="Switch to Pro Mode" onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}><Icon name="pro" size={14} /> Pro</button>
@@ -356,6 +438,7 @@ export function SimpleMode() {
 
         <div className="simple-timeline-controls">
           <button className="simple-tl-btn simple-tl-add" onClick={onAddPose}><Icon name="plus" size={14} /> Add pose</button>
+          <button className={`simple-tl-btn ${kf && kf.tween !== 'none' ? 'active' : ''}`} title="Smoothly move from this pose to the next" onClick={toggleSmooth}><Icon name="sparkle" size={13} /> Smooth</button>
           <button className="simple-tl-btn" title="Duplicate this frame" onClick={() => dispatch({ type: 'DUPLICATE_FRAME' })}><Icon name="duplicateFrame" size={14} /> Duplicate</button>
           <button className="simple-tl-btn simple-tl-danger" title="Delete this frame" onClick={() => dispatch({ type: 'REMOVE_FRAME' })}><Icon name="trash" size={14} /></button>
           <span className="simple-tl-sep" />
@@ -364,7 +447,7 @@ export function SimpleMode() {
           <button className="simple-tl-icon" title="Next frame" aria-label="Next frame" onClick={() => jumpFrame(currentFrame + 1)}><Icon name="stepForward" size={14} /></button>
           <span className="simple-tl-sep" />
           <button className={`simple-tl-btn ${state.onionSkin ? 'active' : ''}`} title="Show nearby frames under the drawing" onClick={() => dispatch({ type: 'TOGGLE', key: 'onionSkin' })}><Icon name="onion" size={14} /> Ghost</button>
-          <button className={`simple-tl-icon ${state.loop ? 'active' : ''}`} title="Loop playback" aria-label="Toggle loop" onClick={() => dispatch({ type: 'TOGGLE', key: 'loop' })}><Icon name="redo" size={14} /></button>
+          <button className={`simple-tl-btn ${settings.playbackMode === 'loop' ? 'active' : ''}`} title="Click to switch: loop, ping-pong, or play once" onClick={cyclePlayback}><Icon name="redo" size={13} /> {PLAYBACK_LABELS[settings.playbackMode ?? 'loop']}</button>
           <span className="simple-fps-pill">{project.fps} fps</span>
         </div>
 
@@ -573,6 +656,47 @@ export function SimpleMode() {
                   <button onClick={publishHTML}><Icon name="export" size={14} /> Publish HTML</button>
                   <button onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}><Icon name="pro" size={14} /> Pro Mode</button>
                 </div>
+              </section>
+            </div>
+
+            <div className="simple-more-extra">
+              <section>
+                <h3>Paper</h3>
+                <div className="simple-paper-swatches">
+                  {PAPER_COLORS.map((paper) => (
+                    <button
+                      key={paper.color}
+                      className={project.backgroundColor.toLowerCase() === paper.color.toLowerCase() ? 'active' : ''}
+                      style={{ background: paper.color }}
+                      title={`${paper.label} paper`}
+                      aria-label={`${paper.label} paper`}
+                      onClick={() => setPaper(paper.color)}
+                    />
+                  ))}
+                </div>
+              </section>
+              <section>
+                <h3>Mirror drawing</h3>
+                <div className="simple-brush-chips">
+                  {SYMMETRY_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      className={(settings.symmetry ?? 'off') === option.value ? 'active' : ''}
+                      onClick={() => setSymmetry(option.value)}
+                    >{option.label}</button>
+                  ))}
+                </div>
+              </section>
+              <section>
+                <h3>Speed</h3>
+                <label className="simple-slider-row">
+                  <span>Frames per second <b>{project.fps}</b></span>
+                  <input
+                    type="range" min="6" max="30"
+                    value={project.fps}
+                    onChange={(e) => dispatch({ type: 'SET_PROJECT_PROP', prop: 'fps', value: Number(e.target.value) })}
+                  />
+                </label>
               </section>
             </div>
 
