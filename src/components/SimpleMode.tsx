@@ -8,7 +8,7 @@ import { addPose } from '../poseActions'
 import { useStore } from '../store'
 import { getActiveKeyframe, getRenderBones, getRenderShapes } from '../utils'
 import { Stage } from './Stage'
-import type { Project, Shape, ToolId } from '../types'
+import type { Bone, Project, Shape, ToolId } from '../types'
 
 const SIMPLE_TOOLS: { id: ToolId; label: string; icon: string; hint: string }[] = [
   { id: 'selection', label: 'Select', icon: 'selection', hint: 'Tap a shape to select it. Drag to move it, or pull the corner handles to resize.' },
@@ -144,6 +144,7 @@ export function SimpleMode() {
   const layer = project.layers.find((l) => l.id === state.selection.layerId) ?? project.layers[0]
   const kf = layer ? getActiveKeyframe(layer, currentFrame) : null
   const shape = kf?.shapes.find((s) => s.id === state.selection.shapeId)
+  const bone = kf?.bones.find((b) => b.id === state.selection.boneId)
   const activeTool = TOOL_BY_ID.get(tool) ?? SIMPLE_TOOLS[0]
   const activeCategory = brushCategory(getBrush(settings.brushId))
   const brushSize = tool === 'eraser' ? settings.eraserSize : settings.brushSize
@@ -273,6 +274,10 @@ export function SimpleMode() {
 
   const patchShape = (patch: Partial<Shape>) => {
     if (shape && layer) dispatch({ type: 'UPDATE_SHAPE', layerId: layer.id, shapeId: shape.id, patch })
+  }
+
+  const patchBone = (patch: Partial<Bone>) => {
+    if (bone) dispatch({ type: 'SET_BONE_PROP', boneId: bone.id, patch })
   }
 
   const growShape = () => {
@@ -686,6 +691,34 @@ export function SimpleMode() {
                     >{option.label}</button>
                   ))}
                 </div>
+              </section>
+              <section className="simple-rig">
+                <h3>Armature</h3>
+                <div className="simple-brush-chips">
+                  <button className={settings.poseMode === 'character' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_TOOL_SETTING', key: 'poseMode', value: 'character' })}>Whole character</button>
+                  <button className={settings.poseMode === 'part' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_TOOL_SETTING', key: 'poseMode', value: 'part' })}>Single part</button>
+                  <button className={state.showBones ? 'active' : ''} onClick={() => dispatch({ type: 'TOGGLE', key: 'showBones' })}>Show bones</button>
+                </div>
+                <div className="simple-rig-grid">
+                  <button onClick={() => dispatch({ type: 'BIND_SHAPES_TO_BONES' })}><Icon name="layers" size={13} /> Bind artwork</button>
+                  <button disabled={!shape || !bone} onClick={() => shape && bone && dispatch({ type: 'ATTACH_SHAPE', shapeId: shape.id, boneId: bone.id })}><Icon name="link" size={13} /> Attach shape</button>
+                  <button className="danger" disabled={!bone} onClick={() => bone && dispatch({ type: 'DELETE_BONE', boneId: bone.id })}><Icon name="trash" size={13} /> Delete bone</button>
+                </div>
+                {bone ? (
+                  <>
+                    <p className="simple-rig-name"><b>{bone.name}</b> · {Math.round(Math.hypot(bone.x2 - bone.x1, bone.y2 - bone.y1))} px · {Math.round((Math.atan2(bone.y2 - bone.y1, bone.x2 - bone.x1) * 180) / Math.PI)}°</p>
+                    <label className="simple-check-row">
+                      <input type="checkbox" checked={!!bone.rotationEnabled} onChange={(e) => patchBone({ rotationEnabled: e.target.checked })} />
+                      <span>Limit rotation</span>
+                    </label>
+                    <div className="simple-num-row">
+                      <label>Min <input type="number" min={-360} max={0} value={Math.round(bone.rotationMin ?? -90)} onChange={(e) => patchBone({ rotationMin: Number(e.target.value), rotationEnabled: true })} /></label>
+                      <label>Max <input type="number" min={0} max={360} value={Math.round(bone.rotationMax ?? 90)} onChange={(e) => patchBone({ rotationMax: Number(e.target.value), rotationEnabled: true })} /></label>
+                    </div>
+                  </>
+                ) : (
+                  <p className="simple-more-empty">Draw bones with the Bones tool, then press <b>Bind artwork</b> so a drawing follows its limb.</p>
+                )}
               </section>
               <section>
                 <h3>Speed</h3>

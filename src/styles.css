@@ -1339,6 +1339,24 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .simple-more-extra h3 { margin: 0 0 4px; font-family: var(--sm-display); font-size: 24px; font-weight: 700; line-height: 1; }
 .simple-more-extra section:last-child { grid-column: 1 / -1; }
 .simple-more-extra section:last-child .simple-slider-row { max-width: 320px; }
+.simple-more-extra .simple-rig { grid-column: 1 / -1; }
+.simple-rig-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.simple-rig-grid button {
+  height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 9px;
+  border: 1.5px solid var(--sm-line); border-radius: 8px 10px 7px 9px;
+  background: #fffdf7; color: var(--sm-ink-soft); font-size: 9px; font-weight: 700;
+}
+.simple-rig-grid button:hover:not(:disabled) { background: #f8edda; }
+.simple-rig-grid button:disabled { opacity: .45; cursor: not-allowed; }
+.simple-rig-grid button.danger { color: var(--sm-coral); }
+.simple-rig-name { margin: 6px 0 0; font-size: 9px; color: var(--sm-muted); }
+.simple-num-row { display: flex; gap: 10px; margin-top: 5px; }
+.simple-num-row label { display: flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 700; color: var(--sm-ink-soft); }
+.simple-num-row input {
+  width: 64px; height: 26px; padding: 2px 6px;
+  border: 1.5px solid var(--sm-line); border-radius: 7px 9px 6px 8px;
+  background: #fffdf7; color: var(--sm-ink); font-size: 10px;
+}
 .simple-paper-swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .simple-paper-swatches button {
   width: 26px; height: 26px; padding: 0; border: 1.5px solid var(--sm-line);
