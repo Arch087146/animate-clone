@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { WindowControls } from './WindowControls'
+import { WorkspaceSwitch } from './WorkspaceSwitch'
 import { exportAnimationHTML, exportJSON, exportPNG, importImages, openProjectFile } from '../io'
 import { addPose } from '../poseActions'
 import { useStore } from '../store'
@@ -140,7 +141,9 @@ export function MenuBar() {
       { label: 'Preferences...', shortcut: 'Ctrl+U', action: () => dispatch({ type: 'SET_PREFERENCES_OPEN', open: true }) },
     ],
     View: [
-      { label: state.mode === 'simple' ? 'Switch to Pro Mode' : 'Switch to Simple Mode', shortcut: 'Ctrl+Shift+M', action: () => dispatch({ type: 'SET_MODE', mode: state.mode === 'simple' ? 'pro' : 'simple' }) },
+      { label: 'Simple', action: () => dispatch({ type: 'SET_MODE', mode: 'simple' }) },
+      { label: 'Pro', action: () => dispatch({ type: 'SET_MODE', mode: 'paperPro' }) },
+      { label: 'Animate Pro', action: () => dispatch({ type: 'SET_MODE', mode: 'pro' }) },
       { separator: true },
       { label: state.theme === 'dark' ? 'Light Theme' : 'Dark Theme', action: () => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' }) },
       { label: 'Rulers', shortcut: 'Ctrl+Shift+R', checked: state.showRulers, action: () => dispatch({ type: 'TOGGLE', key: 'showRulers' }) },
@@ -294,6 +297,7 @@ export function MenuBar() {
         </div>
 
         <div className="menu-tail">
+          {state.mode === 'paperPro' && <WorkspaceSwitch className="paper-pro-switch" />}
           <select className="workspace-select" value={workspace} onChange={(e) => applyWorkspace(e.target.value)} title="Workspace">
             {['Animation', 'Designer', 'Developer', 'Traditional', 'Basic Functions', 'Debug', 'Essentials'].map((w) => <option key={w}>{w}</option>)}
           </select>

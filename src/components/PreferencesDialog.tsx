@@ -51,10 +51,14 @@ export function PreferencesDialog() {
             <div className="preference-row">
               <label>Interface</label>
               <div className="pref-segment">
-                {(['simple', 'pro'] as const).map((mode) => (
-                  <button key={mode} data-label={`${mode} mode`} className={state.mode === mode ? 'active' : ''}
-                    onClick={() => dispatch({ type: 'SET_MODE', mode })}>
-                    <Icon name={mode === 'simple' ? 'beginner' : 'pro'} size={13} /> {mode === 'simple' ? 'Simple' : 'Pro'}
+                {([
+                  { mode: 'simple', label: 'Simple', icon: 'beginner' },
+                  { mode: 'paperPro', label: 'Pro', icon: 'pro' },
+                  { mode: 'pro', label: 'Animate Pro', icon: 'pro' },
+                ] as const).map((item) => (
+                  <button key={item.mode} data-label={`${item.mode} mode`} className={state.mode === item.mode ? 'active' : ''}
+                    onClick={() => dispatch({ type: 'SET_MODE', mode: item.mode })}>
+                    <Icon name={item.icon} size={13} /> {item.label}
                   </button>
                 ))}
               </div>

@@ -9,6 +9,8 @@ import { useStore } from '../store'
 import { getActiveKeyframe } from '../utils'
 import { Stage } from './Stage'
 import { FrameThumb } from './FrameThumb'
+import { WindowControls } from './WindowControls'
+import { WorkspaceSwitch } from './WorkspaceSwitch'
 import type { Bone, Project, Shape, ToolId } from '../types'
 
 const SIMPLE_TOOLS: { id: ToolId; label: string; icon: string; hint: string }[] = [
@@ -305,12 +307,9 @@ export function SimpleMode() {
             <button className={`simple-icon-btn ${settings.playbackMode === 'loop' ? 'active' : ''}`} title={`Playback: ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']} — click to change`} aria-label={`Playback ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']}`} onClick={cyclePlayback}><Icon name="redo" size={17} /></button>
             <button className="simple-icon-btn" title={state.theme === 'dark' ? 'Switch to paper theme' : 'Switch to ink theme'} aria-label="Switch theme" onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={17} /></button>
           </div>
-          <div className="simple-workspace-switch" role="tablist" aria-label="Workspace style">
-            <button className="active" role="tab" aria-selected="true" title="Paper studio">Paper</button>
-            <button role="tab" aria-selected="false" title="Desk workspace" onClick={() => dispatch({ type: 'SET_MODE', mode: 'workspace' })}>Desk</button>
-          </div>
-          <button className="simple-pro-btn" title="Switch to Pro Mode" onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}><Icon name="pro" size={14} /> Pro</button>
+          <WorkspaceSwitch className="simple-workspace-switch" />
           <button className="simple-export-btn" title="Export video, GIF and more" onClick={() => dispatch({ type: 'SET_PUBLISH_OPEN', open: true })}><Icon name="export" size={15} /> Export</button>
+          <WindowControls />
         </div>
       </header>
 
@@ -620,8 +619,7 @@ export function SimpleMode() {
                   <button onClick={() => dispatch({ type: 'SET_PREFERENCES_OPEN', open: true })}><Icon name="settings" size={14} /> Preferences</button>
                   <button onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={14} /> {state.theme === 'dark' ? 'Paper' : 'Dark'} theme</button>
                   <button onClick={publishHTML}><Icon name="export" size={14} /> Publish HTML</button>
-                  <button onClick={() => dispatch({ type: 'SET_MODE', mode: 'workspace' })}><Icon name="grid" size={14} /> Desk workspace</button>
-                  <button onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}><Icon name="pro" size={14} /> Pro Mode</button>
+                  <button onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}><Icon name="pro" size={14} /> Animate Pro</button>
                 </div>
               </section>
             </div>

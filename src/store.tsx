@@ -112,7 +112,10 @@ interface Store {
 
 const initialState: AppState = {
   theme: (localStorage.getItem('animate-theme') as 'dark' | 'light') || 'dark',
-  mode: localStorage.getItem('animate-mode') === 'pro' ? 'pro' : 'simple',
+  mode: ((): AppMode => {
+    const saved = localStorage.getItem('animate-mode')
+    return saved === 'pro' || saved === 'paperPro' ? saved : 'simple'
+  })(),
   screen: 'home' as AppScreen,
   toolSettings: createToolSettings(),
   showTutorials: false,
@@ -408,7 +411,17 @@ function reducer(store: Store, action: Action): Store {
       return { ...store, state: { ...state, theme: action.theme } }
     case 'SET_MODE':
       localStorage.setItem('animate-mode', action.mode)
-      return { ...store, state: { ...state, mode: action.mode, statusMessage: action.mode === 'simple' ? 'Simple mode' : action.mode === 'workspace' ? 'Desk workspace' : 'Pro mode' } }
+      return {
+        ...store,
+        state: {
+          ...state,
+          mode: action.mode,
+          statusMessage:
+            action.mode === 'simple' ? 'Simple'
+              : action.mode === 'paperPro' ? 'Pro'
+                : 'Animate Pro',
+        },
+      }
     case 'SET_SCREEN':
       return { ...store, state: { ...state, screen: action.screen } }
     case 'SET_TUTORIALS_OPEN':

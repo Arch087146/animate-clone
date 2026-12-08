@@ -202,7 +202,7 @@ export interface Selection {
   boneId?: string | null
 }
 
-export type AppMode = 'pro' | 'simple' | 'workspace'
+export type AppMode = 'pro' | 'simple' | 'paperPro'
 export type AppScreen = 'home' | 'editor'
 
 export interface ToolSettings {
