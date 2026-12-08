@@ -1,4 +1,4 @@
-import { drawShape, preloadImage } from './draw'
+import { drawBackgroundPicture, drawShape, preloadImage } from './draw'
 import { addRecent } from './recents'
 import type { Keyframe, Layer, Project } from './types'
 import { getRenderShapes } from './utils'
@@ -22,6 +22,7 @@ export function renderProjectFrame(project: Project, frame: number): HTMLCanvasE
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = project.backgroundColor
   ctx.fillRect(0, 0, project.width, project.height)
+  drawBackgroundPicture(ctx, project.backgroundImage)
   for (const { shape } of getRenderShapes(project, frame)) drawShape(ctx, shape)
   return canvas
 }
@@ -147,6 +148,7 @@ export function normalizeProject(raw: unknown): Project {
 /** Makes saved image data URLs paint immediately after a project is reopened. */
 export async function preloadProjectImages(project: Project): Promise<void> {
   const sources = new Set<string>()
+  if (project.backgroundImage?.src) sources.add(project.backgroundImage.src)
   for (const layer of project.layers) {
     for (const frame of layer.frames) {
       for (const shape of frame?.shapes ?? []) {

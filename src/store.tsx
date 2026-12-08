@@ -18,12 +18,15 @@ import {
   type Shape,
   type ToolId,
   type ToolSettings,
+  type BackgroundImageState,
+  type RotoscopeState,
+  type AudioTrackState,
   uid,
 } from './types'
 import { normalizeProject, preloadProjectImages } from './io'
 import { addRecent } from './recents'
 import { createTemplateProject, type CanvasPreset } from './templates'
-import { distanceToSegment, findKeyframeIndex, getActiveKeyframe, getRenderBones, getRenderShapes } from './utils'
+import { distanceToSegment, findKeyframeIndex, getActiveKeyframe, getBonePoses, getRenderBones, getRenderShapes } from './utils'
 
 export type Action =
   | { type: 'SET_TOOL'; tool: ToolId }
@@ -84,12 +87,16 @@ export type Action =
   | { type: 'DUPLICATE_FRAME' }
   | { type: 'CLEAR_KEYFRAMES' }
   | { type: 'SET_KEYFRAME_TWEEN'; tween: Keyframe['tween'] }
+  | { type: 'AUTO_INBETWEEN'; layerId?: string; count?: number }
   | { type: 'SET_KEYFRAME_EASE'; ease: number }
   | { type: 'SET_KEYFRAME_LABEL'; label: string }
   | { type: 'SET_MOTION_PATH'; layerId: string; shapeId: string; points: Point[]; times?: number[] }
   | { type: 'UPDATE_MOTION_PATH'; layerId: string; shapeId: string; points: Point[]; times?: number[] }
   | { type: 'REMOVE_MOTION_PATH'; layerId: string; shapeId: string }
   | { type: 'SET_PROJECT_PROP'; prop: keyof Project; value: string | number }
+  | { type: 'SET_BACKGROUND_IMAGE'; value: BackgroundImageState | null }
+  | { type: 'SET_ROTOSCOPE'; value: RotoscopeState | null }
+  | { type: 'SET_AUDIO_TRACK'; value: AudioTrackState | null }
   | { type: 'LOAD_PROJECT'; project: Project }
   | { type: 'NEW_PROJECT' }
   | { type: 'UNDO' }
@@ -105,7 +112,7 @@ interface Store {
 
 const initialState: AppState = {
   theme: (localStorage.getItem('animate-theme') as 'dark' | 'light') || 'dark',
-  mode: (localStorage.getItem('animate-mode') as AppMode) || 'simple',
+  mode: localStorage.getItem('animate-mode') === 'pro' ? 'pro' : 'simple',
   screen: 'home' as AppScreen,
   toolSettings: createToolSettings(),
   showTutorials: false,
@@ -139,6 +146,8 @@ const initialState: AppState = {
   selectedFrames: [],
   statusMessage: 'Ready',
   dirty: false,
+  rotoscope: null,
+  audioTrack: null,
 }
 
 const cloneShapes = (shapes: Shape[]): Shape[] =>
@@ -399,7 +408,7 @@ function reducer(store: Store, action: Action): Store {
       return { ...store, state: { ...state, theme: action.theme } }
     case 'SET_MODE':
       localStorage.setItem('animate-mode', action.mode)
-      return { ...store, state: { ...state, mode: action.mode, statusMessage: action.mode === 'simple' ? 'Simple mode' : 'Pro mode' } }
+      return { ...store, state: { ...state, mode: action.mode, statusMessage: action.mode === 'simple' ? 'Simple mode' : action.mode === 'workspace' ? 'Desk workspace' : 'Pro mode' } }
     case 'SET_SCREEN':
       return { ...store, state: { ...state, screen: action.screen } }
     case 'SET_TUTORIALS_OPEN':
@@ -1001,6 +1010,47 @@ function reducer(store: Store, action: Action): Store {
         }),
       }), 'Cleared keyframes'), true)
 
+    case 'AUTO_INBETWEEN': {
+      const layerId = action.layerId ?? state.selection.layerId ?? p.layers[0]?.id
+      return mutate(store, (project) => {
+        const layer = project.layers.find((l) => l.id === layerId)
+        if (!layer || layer.locked) return project
+        const idx = findKeyframeIndex(layer, state.currentFrame)
+        if (idx < 0) return project
+        const kf = layer.frames[idx]!
+        const from = kf.start
+        const to = Math.min(project.totalFrames, from + Math.max(1, kf.duration))
+        if (to - from < 2) return project
+        const count = Math.max(1, Math.min(6, action.count ?? 2))
+        const targets: number[] = []
+        for (let i = 1; i <= count; i++) {
+          const frame = Math.round(from + ((to - from) * i) / (count + 1))
+          if (frame > from && frame < to && !layer.frames[frame]) targets.push(frame)
+        }
+        if (!targets.length) return project
+        // Snapshot the rendered in-between pose before the span is cut up.
+        const snapshots = targets.map((frame) => ({
+          frame,
+          shapes: getRenderShapes({ ...project, layers: [layer] }, frame).map((r) => ({
+            ...r.shape,
+            points: r.shape.points?.map((p) => ({ ...p })),
+          })),
+          bones: [...getBonePoses(layer, frame).values()].map((pose) => ({ ...pose.bone })),
+        }))
+        const frames = [...layer.frames]
+        for (let i = 0; i < snapshots.length; i++) {
+          const snap = snapshots[i]
+          const next = i + 1 < snapshots.length ? snapshots[i + 1].frame : to
+          const keyframe = createKeyframe(snap.frame, snap.shapes, snap.bones)
+          keyframe.tween = 'none'
+          keyframe.duration = Math.max(1, next - snap.frame)
+          frames[snap.frame] = keyframe
+        }
+        frames[from] = { ...kf, duration: Math.max(1, targets[0] - from), tween: 'none' }
+        return mapLayer(project, layer.id, (l) => ({ ...l, frames }))
+      }, `Added ${Math.max(1, Math.min(6, action.count ?? 2))} auto inbetweens`)
+    }
+
     case 'SET_KEYFRAME_TWEEN':
     case 'SET_KEYFRAME_EASE':
     case 'SET_KEYFRAME_LABEL':
@@ -1147,6 +1197,15 @@ function reducer(store: Store, action: Action): Store {
         }
         return mapLayer(project, layer.id, (l) => ({ ...l, frames }))
       }, 'Motion path removed')
+
+    case 'SET_BACKGROUND_IMAGE':
+      return mutate(store, (project) => ({ ...project, backgroundImage: action.value }), action.value ? 'Added frame background' : 'Removed frame background')
+
+    case 'SET_ROTOSCOPE':
+      return { ...store, state: { ...state, rotoscope: action.value } }
+
+    case 'SET_AUDIO_TRACK':
+      return { ...store, state: { ...state, audioTrack: action.value } }
 
     case 'SET_PROJECT_PROP':
       return withClampedFrame(mutate(store, (project) => {

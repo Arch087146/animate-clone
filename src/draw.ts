@@ -1,5 +1,5 @@
 import { getBrush, renderBrushStroke } from './brushes'
-import type { Bone, Point, Shape } from './types'
+import type { BackgroundImageState, Bone, Point, Shape } from './types'
 
 const imageCache = new Map<string, HTMLImageElement>()
 const pendingImages = new Set<string>()
@@ -15,6 +15,31 @@ export function preloadImage(src: string): Promise<HTMLImageElement> {
     img.src = src
     if (!pendingImages.has(src)) pendingImages.add(src)
   })
+}
+
+/** Cached image, once preloadImage has resolved it. */
+export function getCachedImage(src: string): HTMLImageElement | undefined {
+  const image = imageCache.get(src)
+  return image?.complete && image.naturalWidth ? image : undefined
+}
+
+/** Paints a project/frame background picture, if its pixels are loaded. */
+export function drawBackgroundPicture(
+  ctx: CanvasRenderingContext2D,
+  background: BackgroundImageState | null | undefined,
+): boolean {
+  if (!background) return false
+  const image = getCachedImage(background.src)
+  if (!image) return false
+  ctx.save()
+  ctx.globalAlpha = background.opacity
+  const cx = background.x + background.width / 2
+  const cy = background.y + background.height / 2
+  ctx.translate(cx, cy)
+  ctx.rotate((background.rotation * Math.PI) / 180)
+  ctx.drawImage(image, -background.width / 2, -background.height / 2, background.width, background.height)
+  ctx.restore()
+  return true
 }
 
 export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape) {

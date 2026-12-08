@@ -149,6 +149,39 @@ export interface Layer {
   frames: (Keyframe | null)[]
   color: string
   height: number
+  /** 0..1 layer opacity, multiplied into every shape on the layer. */
+  opacity?: number
+}
+
+export interface BackgroundImageState {
+  src: string
+  name: string
+  opacity: number
+  x: number
+  y: number
+  width: number
+  height: number
+  rotation: number
+}
+
+export interface RotoscopeState {
+  src: string
+  name: string
+  opacity: number
+  visible: boolean
+  includeInExport: boolean
+  offsetX: number
+  offsetY: number
+  scale: number
+}
+
+export interface AudioTrackState {
+  src: string
+  name: string
+  duration: number
+  volume: number
+  muted: boolean
+  startFrame: number
 }
 
 export interface Project {
@@ -160,6 +193,7 @@ export interface Project {
   backgroundColor: string
   layers: Layer[]
   library: LibraryItem[]
+  backgroundImage?: BackgroundImageState | null
 }
 
 export interface Selection {
@@ -168,7 +202,7 @@ export interface Selection {
   boneId?: string | null
 }
 
-export type AppMode = 'pro' | 'simple'
+export type AppMode = 'pro' | 'simple' | 'workspace'
 export type AppScreen = 'home' | 'editor'
 
 export interface ToolSettings {
@@ -261,6 +295,8 @@ export interface AppState {
   selectedFrames: number[]
   statusMessage: string
   dirty: boolean
+  rotoscope: RotoscopeState | null
+  audioTrack: AudioTrackState | null
 }
 
 export const uid = (prefix = 'id') =>
@@ -309,6 +345,7 @@ export const createLayer = (name: string, totalFrames: number, index = 0): Layer
     frames,
     color: ['#e57373', '#64b5f6', '#81c784', '#ffb74d', '#ba68c8', '#4dd0e1'][index % 6],
     height: 24,
+    opacity: 1,
   }
 }
 

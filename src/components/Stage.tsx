@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getBrush, smoothPoints } from '../brushes'
-import { drawBones, drawPointSelection, drawSelection, drawShape, drawShapeOutline } from '../draw'
+import { drawBones, drawPointSelection, drawSelection, drawShape, drawShapeOutline, preloadImage } from '../draw'
 import { useStore } from '../store'
 import { createShape, type Bone, type Layer, type Point, type Shape, uid } from '../types'
 import { distanceToSegment, findKeyframeIndex, getActiveKeyframe, getBonePoses, getRenderBones, getRenderShapes, pointInShape, shapeBounds } from '../utils'
@@ -182,7 +182,7 @@ function pointInPolygon(p: Point, polygon: Point[]): boolean {
   return inside
 }
 
-export function Stage({ compact = false }: { compact?: boolean } = {}) {
+export function Stage({ compact = false, showGrid, showBones }: { compact?: boolean; showGrid?: boolean; showBones?: boolean } = {}) {
   const { state, dispatch } = useStore()
   const { project, zoom, pan, currentFrame, tool, selection } = state
   const settings = state.toolSettings
@@ -197,8 +197,22 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
   const [lassoPoints, setLassoPoints] = useState<Point[]>([])
   const [motionPathDraft, setMotionPathDraft] = useState<Point[] | null>(null)
   const [snapJoint, setSnapJoint] = useState<Point | null>(null)
+  const [backgroundImage, setBackgroundImage] = useState<HTMLImageElement | null>(null)
   const pathDraftFrameRef = useRef<number | null>(null)
   const pendingPathDraftRef = useRef<{ id: string; points: Point[] } | null>(null)
+
+  const backgroundSrc = state.mode === 'workspace' ? project.backgroundImage?.src : undefined
+  useEffect(() => {
+    if (!backgroundSrc) {
+      setBackgroundImage(null)
+      return
+    }
+    let cancelled = false
+    preloadImage(backgroundSrc)
+      .then((image) => { if (!cancelled) setBackgroundImage(image) })
+      .catch(() => { if (!cancelled) setBackgroundImage(null) })
+    return () => { cancelled = true }
+  }, [backgroundSrc])
 
   const toWorld = useCallback((clientX: number, clientY: number, rect = containerRef.current!.getBoundingClientRect()): Point => {
     const originX = rect.left + (rect.width - project.width * zoom) / 2 + pan.x
@@ -294,11 +308,25 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     clearLiveStroke()
     const ctx = canvas.getContext('2d')!
     ctx.setTransform(zoom, 0, 0, zoom, 0, 0)
+    const gridVisible = showGrid ?? state.showGrid
+    const bonesVisible = showBones ?? state.showBones
     ctx.fillStyle = project.backgroundColor
     ctx.fillRect(0, 0, project.width, project.height)
 
-    if (state.showGrid) {
-      ctx.strokeStyle = '#c8d4e0'
+    if (state.mode === 'workspace' && backgroundImage && project.backgroundImage) {
+      const bg = project.backgroundImage
+      ctx.save()
+      ctx.globalAlpha = bg.opacity
+      const cx = bg.x + bg.width / 2
+      const cy = bg.y + bg.height / 2
+      ctx.translate(cx, cy)
+      ctx.rotate((bg.rotation * Math.PI) / 180)
+      ctx.drawImage(backgroundImage, -bg.width / 2, -bg.height / 2, bg.width, bg.height)
+      ctx.restore()
+    }
+
+    if (gridVisible) {
+      ctx.strokeStyle = state.mode === 'workspace' ? '#dde6f5' : '#c8d4e0'
       ctx.lineWidth = 1 / zoom
       ctx.beginPath()
       for (let x = 0; x <= project.width; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, project.height) }
@@ -340,7 +368,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     if (draft) drawShape(ctx, draft)
 
     const bones = getRenderBones(project, currentFrame)
-    if (state.showBones || tool === 'bone') {
+    if (bonesVisible || tool === 'bone') {
       drawBones(ctx, bones, selection.boneId ?? null, zoom, { snapPoint: snapJoint })
     }
     if (draftBone) drawBones(ctx, [draftBone], draftBone.id, zoom)
@@ -404,7 +432,7 @@ export function Stage({ compact = false }: { compact?: boolean } = {}) {
     if (selected && tool === 'subselection' && selected.points?.length) {
       drawPointSelection(ctx, selected.points, zoom, Boolean(selected.closed))
     }
-  }, [project, zoom, currentFrame, state.showGrid, state.onionSkin, state.onionRange, state.onionOpacity, state.showBones, draft, draftBone, selection, penPoints, lassoPoints, motionPathDraft, tool, snapJoint, clearLiveStroke])
+  }, [project, zoom, currentFrame, state.showGrid, showGrid, state.onionSkin, state.onionRange, state.onionOpacity, state.showBones, showBones, state.mode, backgroundImage, draft, draftBone, selection, penPoints, lassoPoints, motionPathDraft, tool, snapJoint, clearLiveStroke])
 
   useEffect(() => { render() }, [render])
 

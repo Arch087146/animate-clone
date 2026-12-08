@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { BRUSHES, BRUSH_CATEGORIES, brushCategory, getBrush } from '../brushes'
-import { drawBones, drawShape } from '../draw'
+import { drawShape } from '../draw'
 import { Icon } from '../Icon'
 import { exportAnimationHTML } from '../io'
 import { addPose } from '../poseActions'
 import { useStore } from '../store'
-import { getActiveKeyframe, getRenderBones, getRenderShapes } from '../utils'
+import { getActiveKeyframe } from '../utils'
 import { Stage } from './Stage'
+import { FrameThumb } from './FrameThumb'
 import type { Bone, Project, Shape, ToolId } from '../types'
 
 const SIMPLE_TOOLS: { id: ToolId; label: string; icon: string; hint: string }[] = [
@@ -82,60 +83,6 @@ const PLAYBACK_LABELS: Record<'loop' | 'once' | 'pingpong', string> = {
 const PLAYBACK_ORDER: ('loop' | 'once' | 'pingpong')[] = ['loop', 'pingpong', 'once']
 
 type PopoverKind = 'more' | 'color' | 'layers' | null
-
-/** A tiny paper thumbnail of one frame. Only paints when it is near the viewport. */
-function FrameThumb({ project, frame }: { project: Project; frame: number }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [inView, setInView] = useState(false)
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    if (typeof IntersectionObserver === 'undefined') {
-      setInView(true)
-      return
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: '280px' },
-    )
-    observer.observe(canvas)
-    return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    if (!inView) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const width = 82
-    const height = 50
-    const dpr = Math.min(2, window.devicePixelRatio || 1)
-    canvas.width = Math.round(width * dpr)
-    canvas.height = Math.round(height * dpr)
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const scale = Math.min(width / project.width, height / project.height)
-    const offsetX = (width - project.width * scale) / 2
-    const offsetY = (height - project.height * scale) / 2
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.fillStyle = '#fffdf6'
-    ctx.fillRect(0, 0, width, height)
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY)
-    ctx.fillStyle = project.backgroundColor || '#ffffff'
-    ctx.fillRect(0, 0, project.width, project.height)
-    const renderShapes = getRenderShapes(project, frame)
-    for (const { shape } of renderShapes) drawShape(ctx, shape)
-    // Bone-only rigs would otherwise look empty; artworks keep a clean preview.
-    const bones = renderShapes.length ? [] : getRenderBones(project, frame)
-    if (bones.length) {
-      ctx.globalAlpha = 0.7
-      drawBones(ctx, bones, null, scale)
-      ctx.globalAlpha = 1
-    }
-  }, [project, frame, inView])
-
-  return <canvas ref={canvasRef} className="simple-frame-thumb" aria-hidden="true" />
-}
 
 export function SimpleMode() {
   const { state, dispatch } = useStore()
@@ -357,6 +304,10 @@ export function SimpleMode() {
             </button>
             <button className={`simple-icon-btn ${settings.playbackMode === 'loop' ? 'active' : ''}`} title={`Playback: ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']} — click to change`} aria-label={`Playback ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']}`} onClick={cyclePlayback}><Icon name="redo" size={17} /></button>
             <button className="simple-icon-btn" title={state.theme === 'dark' ? 'Switch to paper theme' : 'Switch to ink theme'} aria-label="Switch theme" onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={17} /></button>
+          </div>
+          <div className="simple-workspace-switch" role="tablist" aria-label="Workspace style">
+            <button className="active" role="tab" aria-selected="true" title="Paper studio">Paper</button>
+            <button role="tab" aria-selected="false" title="Desk workspace" onClick={() => dispatch({ type: 'SET_MODE', mode: 'workspace' })}>Desk</button>
           </div>
           <button className="simple-pro-btn" title="Switch to Pro Mode" onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}><Icon name="pro" size={14} /> Pro</button>
           <button className="simple-export-btn" title="Export video, GIF and more" onClick={() => dispatch({ type: 'SET_PUBLISH_OPEN', open: true })}><Icon name="export" size={15} /> Export</button>
@@ -669,6 +620,7 @@ export function SimpleMode() {
                   <button onClick={() => dispatch({ type: 'SET_PREFERENCES_OPEN', open: true })}><Icon name="settings" size={14} /> Preferences</button>
                   <button onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={14} /> {state.theme === 'dark' ? 'Paper' : 'Dark'} theme</button>
                   <button onClick={publishHTML}><Icon name="export" size={14} /> Publish HTML</button>
+                  <button onClick={() => dispatch({ type: 'SET_MODE', mode: 'workspace' })}><Icon name="grid" size={14} /> Desk workspace</button>
                   <button onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}><Icon name="pro" size={14} /> Pro Mode</button>
                 </div>
               </section>

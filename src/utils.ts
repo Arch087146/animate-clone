@@ -380,8 +380,16 @@ export function getRenderShapes(project: Project, frame: number): RenderShape[] 
       return transformShape(local, pose.matrix)
     })
 
+    const layerOpacity = layer.opacity ?? 1
     for (const shape of shapes) {
-      if (shape.visible) result.push({ shape, layer, keyframe: kf, interpolated: animated || (boneAnimated && !!shape.boneId) })
+      if (shape.visible) {
+        result.push({
+          shape: layerOpacity === 1 ? shape : { ...shape, opacity: shape.opacity * layerOpacity },
+          layer,
+          keyframe: kf,
+          interpolated: animated || (boneAnimated && !!shape.boneId),
+        })
+      }
     }
   }
   return result

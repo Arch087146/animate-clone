@@ -1,4 +1,4 @@
-import { drawBones, drawShape } from './draw'
+import { drawBackgroundPicture, drawBones, drawShape } from './draw'
 import { exportAnimationHTML, exportJSON } from './io'
 import type { Project } from './types'
 import { getRenderBones, getRenderShapes } from './utils'
@@ -44,6 +44,7 @@ function paintFrame(canvas: HTMLCanvasElement, project: Project, frame: number, 
   ctx.setTransform(width / project.width, 0, 0, height / project.height, 0, 0)
   ctx.fillStyle = project.backgroundColor
   ctx.fillRect(0, 0, project.width, project.height)
+  drawBackgroundPicture(ctx, project.backgroundImage)
   for (const { shape } of getRenderShapes(project, frame)) drawShape(ctx, shape)
   if (options.includeBones) {
     const bones = getRenderBones(project, frame)
