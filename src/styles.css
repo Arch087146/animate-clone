@@ -1840,14 +1840,20 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .app-shell.paper-pro-mode select { font-family: inherit; }
 
 .paper-pro-switch {
-  display: flex; align-items: center; padding: 2px; border: 1.5px solid #c4ad86;
-  border-radius: 999px; background: #fffaf0aa; height: 22px; margin-right: 4px;
+  display: flex; align-items: center; padding: 1px; border: 1px solid #b9b9b9;
+  border-radius: 999px; background: #f4f4f4; height: 22px; margin-right: 4px;
 }
 .paper-pro-switch button {
-  height: 17px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent;
-  color: #7d6a4f; font-size: 9px; font-weight: 700; line-height: 1;
+  height: 18px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent;
+  color: #777; font-size: 9px; font-weight: 700; line-height: 1;
 }
-.paper-pro-switch button.active { background: #fffdf7; color: #3a3025; box-shadow: 1px 1px 0 #00000012; }
+.paper-pro-switch button.active { background: #d4d4d4; color: #222; box-shadow: 0 1px 1px #00000014; }
+.app-shell.dark:not(.paper-pro-mode) .paper-pro-switch { background: #2a2a2a; border-color: #555; }
+.app-shell.dark:not(.paper-pro-mode) .paper-pro-switch button { color: #aaa; }
+.app-shell.dark:not(.paper-pro-mode) .paper-pro-switch button.active { background: #3d3d3d; color: #fff; }
+.app-shell.paper-pro-mode .paper-pro-switch { background: #fffaf0aa; border-color: #c4ad86; }
+.app-shell.paper-pro-mode .paper-pro-switch button { color: #7d6a4f; }
+.app-shell.paper-pro-mode .paper-pro-switch button.active { background: #fffdf7; color: #3a3025; box-shadow: 1px 1px 0 #00000012; }
 
 .paper-skin-switch {
   display: flex; align-items: center; padding: 1px; height: 21px; margin-right: 5px;
@@ -2084,3 +2090,316 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .app-shell.dark.paper-pro-mode .timeline-custom-menu button { color: #4c3f2e; }
 .app-shell.dark.paper-pro-mode .timeline-custom-menu button:hover { background: #eadcc2; }
 .app-shell.dark.paper-pro-mode .frame-input-label { color: #6b5a44; }
+
+/* ================================================================== *
+ * Flip Animation replica — a tablet-style editor matching the
+ * Flip Animation iPad layout. Scoped to .flip-mode so no other
+ * workspace changes.
+ * ================================================================== */
+.app-shell.flip-mode { background: #ececf1; }
+.flip-shell {
+  position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column;
+  overflow: hidden; background: #ececf1; color: #232027;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 12px;
+}
+.flip-topbar {
+  flex: 0 0 58px; display: flex; align-items: center; padding: 0 14px 0 12px;
+  background: #fbfafd; position: relative; z-index: 30; -webkit-app-region: drag;
+}
+.flip-topbar button, .flip-topbar .flip-top-actions, .flip-topbar .win-controls { -webkit-app-region: no-drag; }
+.flip-back {
+  width: 38px; height: 38px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: #211f26;
+}
+.flip-back:hover { background: #f1eef4; }
+.flip-top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.flip-top-actions .win-controls {
+  height: 32px; margin-left: 2px; padding-left: 4px; border-left: 1px solid #ece8f0;
+  opacity: .35; transition: opacity .15s ease;
+}
+.flip-top-actions .win-controls:hover { opacity: 1; }
+.flip-top-actions .win-controls button { width: 26px; height: 32px; border: 0; border-radius: 6px; color: #6f6a77; }
+.flip-top-actions .win-controls button:hover { background: #f1eef4; color: #2d2934; }
+.flip-top-actions .win-controls button.close:hover { background: #ff5a4f; color: #fff; }
+.flip-top-actions .win-controls svg { width: 10px; height: 10px; }
+.flip-undo-group { display: flex; align-items: center; gap: 1px; margin-right: 3px; }
+.flip-undo-group button {
+  width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 9px; background: transparent; color: #a19cab;
+}
+.flip-undo-group button:hover { background: #f1eef4; color: #4d4854; }
+.flip-brush-group {
+  display: flex; align-items: stretch; height: 40px; border: 2px solid #ff8f87;
+  border-radius: 11px; overflow: hidden; background: #fff;
+}
+.flip-brush-btn, .flip-more-btn {
+  width: 44px; display: grid; place-items: center; padding: 0; border: 0;
+  background: transparent; color: #2d2933;
+}
+.flip-brush-btn { border-right: 1.5px solid #ffc4bf; }
+.flip-brush-btn:hover, .flip-brush-btn.active,
+.flip-more-btn:hover, .flip-more-btn.active { background: #fff2f0; color: #ff4f45; }
+.flip-more-btn { width: 36px; color: #6f6a77; }
+.flip-play {
+  height: 40px; min-width: 66px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 0 10px; border: 0; border-radius: 10px; background: #ff5a4f; color: #fff;
+  font-size: 9px; font-weight: 800; letter-spacing: .4px; box-shadow: 0 2px 5px #ff5a4f33;
+}
+.flip-play:hover { background: #ff4a3e; }
+.flip-play.playing { background: #2c2831; }
+.flip-transport-group {
+  display: flex; align-items: stretch; height: 40px; border: 1.5px solid #e7e3ec;
+  border-radius: 11px; overflow: hidden; background: #fff;
+}
+.flip-transport-group button {
+  width: 38px; display: grid; place-items: center; padding: 0; border: 0;
+  background: transparent; color: #3f3a47;
+}
+.flip-transport-group button + button { border-left: 1.5px solid #f0edf4; }
+.flip-transport-group button:hover { background: #fff2f0; color: #ff4f45; }
+.flip-export {
+  width: 44px; height: 40px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 10px; background: #ff5a4f; color: #fff;
+  box-shadow: 0 2px 5px #ff5a4f33;
+}
+.flip-export:hover { background: #ff4a3e; }
+
+.flip-body { flex: 1; min-height: 0; display: flex; }
+.flip-rail {
+  width: 126px; flex: 0 0 126px; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 8px 16px; background: #f7f6f9; border-right: 1px solid #e9e6ee;
+  scrollbar-width: none;
+}
+.flip-rail::-webkit-scrollbar { width: 4px; }
+.flip-rail::-webkit-scrollbar-thumb { background: #d9d4e0; border-radius: 3px; }
+.flip-rail-label {
+  width: 100%; padding: 0 10px 5px; color: #a7a2af; font-size: 8px;
+  font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+}
+.flip-tool {
+  width: 100%; min-height: 50px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; padding: 4px 2px; margin: 0; border: 0; border-radius: 10px;
+  background: transparent; color: #4d4855;
+}
+.flip-tool:hover { background: #efeaf2; color: #2b2730; }
+.flip-tool.active { background: #ffe2e0; color: #ff4f45; }
+.flip-tool-icon {
+  width: 32px; height: 31px; display: grid; place-items: center; border-radius: 9px;
+}
+.flip-tool.active .flip-tool-icon { background: #fff; box-shadow: 0 1px 3px #ff5a4f1f; }
+.flip-tool-label { font-size: 7.5px; font-weight: 600; line-height: 1; color: inherit; }
+.flip-swatch { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #2f2b36, 0 1px 3px #00000024; }
+.flip-color-tool { min-height: 46px; }
+.flip-canvas-label { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ece8f0; }
+.flip-canvas-toggles { display: flex; flex-direction: column; gap: 8px; }
+.flip-canvas-toggles button {
+  width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+  border: 1px solid #e4e0e9; border-radius: 50%; background: #fff; color: #6c6674;
+  box-shadow: 0 1px 3px #2b25300f;
+}
+.flip-canvas-toggles button:hover { color: #ff4f45; border-color: #ffc4bf; }
+.flip-canvas-toggles button.active { background: #ffe2e0; border-color: #ff8f87; color: #ff4f45; }
+
+.flip-stage { flex: 1; min-width: 0; min-height: 0; position: relative; display: flex; background: #ececf1; }
+.app-shell.flip-mode .flip-stage .stage-area { background: #ececf1; }
+.app-shell.flip-mode .flip-stage .stage-viewport { background: #ececf1; }
+.app-shell.flip-mode .flip-stage .stage-canvas { background: #fff; box-shadow: 0 1px 2px #0000000d; }
+.app-shell.flip-mode .flip-stage .stage-shadow { box-shadow: 0 0 0 1px #e2dfe7 inset; }
+.flip-roto {
+  position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
+  overflow: hidden; border-radius: 2px;
+}
+.flip-roto video { width: 100%; height: 100%; object-fit: cover; transform-origin: center; }
+.flip-floating-size {
+  position: absolute; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 34px; padding: 9px 0 7px; border-radius: 12px; background: #201e24; color: #f7f4f8;
+  box-shadow: 0 6px 18px #231f2a33; cursor: pointer;
+}
+.flip-floating-size i { width: 3px; height: 3px; border-radius: 50%; background: #8a8491; }
+.flip-stage-dots {
+  position: absolute; top: 50%; right: 14px; z-index: 5; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; width: 18px; padding: 7px 0; transform: translateY(-50%);
+  border-radius: 999px; background: #fff; border: 1px solid #eae6ef; box-shadow: 0 2px 8px #2b25300e;
+  pointer-events: none;
+}
+.flip-stage-dots i { width: 3px; height: 3px; border-radius: 50%; background: #b5afbb; }
+.flip-zoom {
+  position: absolute; z-index: 6; right: 18px; bottom: 18px;
+  height: 38px; min-width: 82px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 0 13px 0 24px; border: 0; border-radius: 999px; background: #232028; color: #fff;
+  font-size: 11px; font-weight: 600; box-shadow: 0 6px 18px #211d2833;
+}
+.flip-zoom small { font-size: 9px; opacity: .8; margin-left: 1px; }
+.flip-zoom-chevron { position: absolute; left: 8px; top: 12px; opacity: .72; }
+
+.flip-panel {
+  width: 420px; flex: 0 0 420px; min-height: 0; display: flex; flex-direction: column;
+  padding: 10px 12px 8px; background: #f7f6f9; border-left: 1px solid #e9e6ee;
+}
+.flip-actions-row { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; }
+.flip-add-frame {
+  width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; padding: 0;
+  border: 1.5px dashed #e2dde9; border-radius: 11px; background: #fff; color: #ff4f45;
+}
+.flip-add-frame:hover { border-color: #ff8f87; background: #fff5f3; }
+.flip-action-group {
+  display: flex; align-items: center; gap: 5px; padding: 3px; border-radius: 12px; background: #efecf3;
+}
+.flip-action-group button {
+  position: relative; width: 38px; height: 36px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 9px; background: #fff; color: #6c6674;
+}
+.flip-action-group button:hover { color: #ff4f45; box-shadow: 0 1px 4px #2b253014; }
+.flip-pro-badge {
+  position: absolute; top: -4px; right: -4px; padding: 2px 3px; border-radius: 4px;
+  background: #7b61ff; color: #fff; font-size: 6px; font-weight: 800; line-height: 1; letter-spacing: .3px;
+}
+.flip-actions-row2 { justify-content: space-between; padding-top: 0; }
+.flip-frame-nav { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: #efecf3; }
+.flip-frame-nav button {
+  width: 28px; height: 27px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: #5d5763;
+}
+.flip-frame-nav button:hover { background: #fff; color: #ff4f45; }
+.flip-frame-nav b { min-width: 50px; text-align: center; color: #403b47; font-size: 10px; font-weight: 600; }
+.flip-onion-note {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 5px; min-height: 18px; padding: 0 6px;
+  color: #8fb4d9; font-size: 9px; font-weight: 500;
+}
+.flip-onion-note svg { color: #7fa9d3; }
+.flip-frame-list {
+  flex: 1; min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+  padding: 2px 2px 6px 0; scrollbar-width: thin; scrollbar-color: #d7d2de transparent;
+}
+.flip-frame-list::-webkit-scrollbar { width: 6px; }
+.flip-frame-list::-webkit-scrollbar-thumb { background: #d7d2de; border-radius: 4px; }
+.flip-frame-card {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 9px; min-height: 70px; padding: 7px 9px;
+  border: 2px solid transparent; border-radius: 10px; background: #f2f0f5; text-align: left;
+}
+.flip-frame-card:hover { background: #ece9f1; }
+.flip-frame-card.active { background: #ffdcd9; border-color: #ff6b63; box-shadow: inset 0 0 0 1px #fff6f5; }
+.flip-frame-thumb { position: relative; flex: 0 0 56px; width: 56px; height: 48px; display: grid; place-items: center; }
+.flip-thumb-canvas { display: block; border-radius: 4px; background: #efedf2; }
+.flip-frame-thumb i {
+  position: absolute; left: 2px; bottom: 2px; padding: 2px 3px; border-radius: 3px;
+  background: #26232b; color: #fff; font-size: 8px; font-style: normal; line-height: 1;
+}
+.flip-frame-card.active .flip-frame-thumb i { background: #e8483f; }
+.flip-frame-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.flip-frame-copy b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 600; color: #3f3a47; }
+.flip-frame-card.active .flip-frame-copy b { color: #e8483f; }
+.flip-frame-copy small { display: flex; align-items: center; gap: 4px; overflow: hidden; color: #918b9a; font-size: 8.5px; white-space: nowrap; }
+.flip-frame-card.active .flip-frame-copy small { color: #ef8a84; }
+.flip-key-dot { width: 5px; height: 5px; border-radius: 2px; background: #ffb1ab; transform: rotate(45deg); }
+.flip-audio-line { color: #6f9fd6; }
+.flip-speed { flex: 0 0 auto; padding: 8px 2px 9px; border-top: 1px solid #e8e4ee; }
+.flip-speed-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 4px; color: #5d5763; font-size: 10px; font-weight: 600; }
+.flip-speed-head b { color: #8b8493; font-size: 10px; font-weight: 600; }
+.flip-speed-control { display: flex; align-items: center; gap: 2px; }
+.flip-speed-control input {
+  flex: 1; height: 20px; appearance: none; background: transparent; cursor: pointer;
+}
+.flip-speed-control input::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 3px;
+  background:
+    radial-gradient(circle, #c7c1cf 0 1.4px, transparent 1.5px) 0 50% / 8px 4px repeat-x,
+    linear-gradient(#56505d, #56505d) 0 50% / 100% 1.5px no-repeat;
+}
+.flip-speed-control input::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+  background: #26232b; border: 2px solid #f7f6f9; box-shadow: 0 1px 3px #00000033;
+}
+.flip-speed-control input::-moz-range-track { height: 3px; border-radius: 3px; background: #56505d; }
+.flip-speed-control input::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: #26232b; border: 2px solid #f7f6f9; }
+.flip-speed-control button {
+  width: 22px; height: 22px; display: grid; place-items: center; padding: 0;
+  border: 0; background: transparent; color: #6b6573;
+}
+.flip-layers { flex: 0 0 auto; padding: 9px 2px 2px; border-top: 1px solid #e8e4ee; }
+.flip-layers-head { display: flex; align-items: center; gap: 6px; padding: 0 2px 7px; color: #4d4854; font-size: 10px; font-weight: 600; }
+.flip-layers-head > span:first-child { flex: 1; }
+.flip-add-layer {
+  height: 22px; display: flex; align-items: center; gap: 3px; padding: 0 8px;
+  border: 0; border-radius: 6px; background: #ffe6e3; color: #ff4f45; font-size: 9px; font-weight: 700;
+}
+.flip-add-layer:hover { background: #ffd9d6; }
+.flip-layers-pro {
+  padding: 2px 5px; border-radius: 5px; background: #efe9ff; color: #7b61ff;
+  font-size: 7px; font-weight: 800; letter-spacing: .4px;
+}
+.flip-layer-list { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+.flip-layer {
+  padding: 7px 9px 6px; border: 1.5px solid #f3c3bf; border-radius: 9px; background: #ffe4e2;
+}
+.flip-layer.active { border-color: #ff9a93; background: #ffdfdc; }
+.flip-layer-main { display: flex; align-items: center; gap: 5px; }
+.flip-layer-icon { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #7d7686; }
+.flip-layer-icon:hover { background: #ffd1cd; color: #e8483f; }
+.flip-layer-name { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 0 2px; border: 0; background: transparent; text-align: left; }
+.flip-layer-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #39343f; font-size: 10px; font-weight: 600; }
+.flip-layer-name span { color: #918b9a; font-size: 8.5px; }
+.flip-layer-dots { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #7d7686; }
+.flip-layer-dots:hover { background: #ffd1cd; color: #e8483f; }
+.flip-layer-opacity { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 0 2px; color: #ff6b63; }
+.flip-layer-opacity input { flex: 1; height: 14px; accent-color: #ff5a4f; }
+.flip-layer-opacity b { min-width: 38px; height: 19px; display: flex; align-items: center; justify-content: center; border-radius: 5px; background: #fff; color: #4d4854; font-size: 9px; font-weight: 700; }
+.flip-layer-opacity small { margin-left: 1px; font-size: 8px; }
+
+.flip-popover {
+  position: absolute; z-index: 80; width: 244px; padding: 10px; border-radius: 12px;
+  background: #fff; border: 1.5px solid #ece8f0; box-shadow: 0 14px 40px #211d2833, 0 2px 6px #211d2814;
+}
+.flip-pop-brush { top: 96px; right: 300px; }
+.flip-pop-color { top: 96px; right: 176px; }
+.flip-pop-more { top: 96px; right: 16px; width: 330px; max-height: calc(100% - 120px); overflow-y: auto; }
+.flip-pop-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; }
+.flip-pop-head b { font-size: 11px; font-weight: 700; }
+.flip-pop-head button { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: #f4f1f7; color: #6b6573; }
+.flip-pop-brush-name { margin: 0 0 7px; color: #ff4f45; font-size: 10px; font-weight: 600; }
+.flip-popover label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; color: #6b6573; font-size: 9.5px; }
+.flip-popover label b { color: #39343f; float: right; }
+.flip-popover input[type='range'] { width: 100%; height: 16px; accent-color: #ff5a4f; }
+.flip-pop-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.flip-pop-chips button { height: 23px; padding: 0 7px; border: 1px solid #e3dfe8; border-radius: 6px; background: #faf9fb; color: #6b6573; font-size: 8.5px; }
+.flip-pop-chips button:hover { border-color: #ffb5b0; color: #ff4f45; }
+.flip-pop-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.flip-pop-swatches button { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; box-shadow: 0 0 0 1px #ddd8e2; }
+.flip-pop-swatches button.active { box-shadow: 0 0 0 2px #ff5a4f; }
+.flip-pop-fields { display: flex; gap: 8px; margin-top: 9px; }
+.flip-pop-fields label { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; margin: 0; }
+.flip-pop-fields input[type='color'] { width: 32px; height: 23px; padding: 1px; border: 1px solid #ddd8e2; border-radius: 5px; background: #fff; }
+.flip-pop-more section { padding: 8px 0; border-top: 1px solid #f0edf4; }
+.flip-pop-more section:first-of-type { border-top: 0; }
+.flip-pop-more h4 { margin: 0 0 5px; color: #4d4854; font-size: 9.5px; font-weight: 700; }
+.flip-pop-file { margin: 0 0 6px; overflow: hidden; color: #8b8493; font-size: 9px; white-space: nowrap; text-overflow: ellipsis; }
+.flip-pop-note { margin: 0 0 6px; color: #8b8493; font-size: 9px; line-height: 1.35; }
+.flip-pop-row { flex-direction: row !important; align-items: center; gap: 5px !important; font-size: 9.5px !important; }
+.flip-pop-wide {
+  width: 100%; height: 30px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px dashed #d6d0dc; border-radius: 8px; background: #fff; color: #615b68; font-size: 9.5px; font-weight: 600;
+}
+.flip-pop-wide:hover { border-color: #ffaaa2; color: #e8483f; }
+.flip-pop-danger { width: 100%; height: 28px; margin-top: 6px; border: 0; border-radius: 7px; background: #ffe8e5; color: #d6453c; font-size: 9px; font-weight: 700; }
+.flip-pop-split { display: flex; gap: 5px; flex-wrap: wrap; }
+.flip-pop-split button { height: 25px; min-width: 34px; padding: 0 8px; border: 1px solid #e3dfe8; border-radius: 7px; background: #fff; color: #615b68; font-size: 9px; }
+.flip-pop-split button.active { border-color: #ff8c85; background: #ffe8e5; color: #e8483f; }
+.flip-hidden-input { display: none; }
+
+
+@media (max-width: 1180px) {
+  .flip-rail { width: 106px; flex-basis: 106px; }
+  .flip-tool { min-height: 46px; }
+  .flip-panel { width: 360px; flex-basis: 360px; }
+  .flip-pop-more { width: 300px; }
+}
+@media (max-width: 960px) {
+  .flip-rail { width: 88px; flex-basis: 88px; padding-left: 5px; padding-right: 5px; }
+  .flip-tool-label { font-size: 7px; }
+  .flip-panel { width: 320px; flex-basis: 320px; }
+  .flip-pop-more { width: 280px; }
+  .flip-play span { display: none; }
+  .flip-play { min-width: 44px; }
+}

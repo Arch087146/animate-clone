@@ -4,21 +4,27 @@ import type { AppMode } from '../types'
 const MODES: { mode: AppMode; label: string; title: string }[] = [
   { mode: 'simple', label: 'Simple', title: 'Friendly paper studio' },
   { mode: 'paperPro', label: 'Pro', title: 'Full editing tools with the paper look' },
+  { mode: 'flip', label: 'Flip', title: 'Flip Animation style workspace' },
 ]
 
-/** The two paper-workspace styles. The classic Animate Pro editor stays separate. */
+/** The paper-family workspaces: Simple, Pro and the Flip replica. */
 export function WorkspaceSwitch({ className = '' }: { className?: string }) {
   const { state, dispatch } = useStore()
+  const isActive = (mode: AppMode) =>
+    mode === 'paperPro' ? state.mode === 'paperPro' || state.mode === 'pro' : state.mode === mode
   return (
-    <div className={`workspace-switch ${className}`} role="tablist" aria-label="Paper workspace style">
+    <div className={`workspace-switch ${className}`} role="tablist" aria-label="Workspace style">
       {MODES.map((item) => (
         <button
           key={item.mode}
           role="tab"
-          aria-selected={state.mode === item.mode}
-          className={state.mode === item.mode ? 'active' : ''}
+          aria-selected={isActive(item.mode)}
+          className={isActive(item.mode) ? 'active' : ''}
           title={item.title}
-          onClick={() => dispatch({ type: 'SET_MODE', mode: item.mode })}
+          onClick={() => {
+            if (item.mode === 'flip') localStorage.setItem('animate-flip-return', state.mode)
+            dispatch({ type: 'SET_MODE', mode: item.mode })
+          }}
         >
           {item.label}
         </button>

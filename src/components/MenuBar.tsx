@@ -144,6 +144,7 @@ export function MenuBar() {
     View: [
       { label: 'Simple', action: () => dispatch({ type: 'SET_MODE', mode: 'simple' }) },
       { label: 'Pro', action: () => dispatch({ type: 'SET_MODE', mode: 'paperPro' }) },
+      { label: 'Flip Animation', action: () => { localStorage.setItem('animate-flip-return', state.mode); dispatch({ type: 'SET_MODE', mode: 'flip' }) } },
       { label: 'Animate Pro', action: () => dispatch({ type: 'SET_MODE', mode: 'pro' }) },
       { separator: true },
       { label: state.theme === 'dark' ? 'Light Theme' : 'Dark Theme', action: () => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' }) },
@@ -298,7 +299,7 @@ export function MenuBar() {
         </div>
 
         <div className="menu-tail">
-          {state.mode === 'paperPro' && <WorkspaceSwitch className="paper-pro-switch" />}
+          <WorkspaceSwitch className="paper-pro-switch" />
           {(state.mode === 'pro' || state.mode === 'paperPro') && <SkinSwitch />}
           <select className="workspace-select" value={workspace} onChange={(e) => applyWorkspace(e.target.value)} title="Workspace">
             {['Animation', 'Designer', 'Developer', 'Traditional', 'Basic Functions', 'Debug', 'Essentials'].map((w) => <option key={w}>{w}</option>)}

@@ -54,10 +54,14 @@ export function PreferencesDialog() {
                 {([
                   { mode: 'simple', label: 'Simple', icon: 'beginner' },
                   { mode: 'paperPro', label: 'Pro', icon: 'pro' },
+                  { mode: 'flip', label: 'Flip', icon: 'grid' },
                   { mode: 'pro', label: 'Animate Pro', icon: 'pro' },
                 ] as const).map((item) => (
                   <button key={item.mode} data-label={`${item.mode} mode`} className={state.mode === item.mode ? 'active' : ''}
-                    onClick={() => dispatch({ type: 'SET_MODE', mode: item.mode })}>
+                    onClick={() => {
+                      if (item.mode === 'flip') localStorage.setItem('animate-flip-return', state.mode)
+                      dispatch({ type: 'SET_MODE', mode: item.mode })
+                    }}>
                     <Icon name={item.icon} size={13} /> {item.label}
                   </button>
                 ))}

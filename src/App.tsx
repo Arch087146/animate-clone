@@ -4,6 +4,7 @@ import { MenuBar } from './components/MenuBar'
 import { PreferencesDialog } from './components/PreferencesDialog'
 import { PublishDialog } from './components/PublishDialog'
 import { SimpleMode } from './components/SimpleMode'
+import { FlipMode } from './components/FlipMode'
 import { RightPanel } from './components/RightPanel'
 import { Stage } from './components/Stage'
 import { Timeline } from './components/Timeline'
@@ -149,10 +150,12 @@ export default function App() {
   }, [dispatch])
 
   return (
-    <div className={`app-shell ${state.theme === 'dark' ? 'dark' : ''} ${state.screen === 'editor' && state.mode === 'simple' ? 'simple-mode' : ''} ${state.screen === 'editor' && state.mode === 'paperPro' ? 'paper-pro-mode' : ''}`}>
+    <div className={`app-shell ${state.theme === 'dark' ? 'dark' : ''} ${state.screen === 'editor' && state.mode === 'simple' ? 'simple-mode' : ''} ${state.screen === 'editor' && state.mode === 'paperPro' ? 'paper-pro-mode' : ''} ${state.screen === 'editor' && state.mode === 'flip' ? 'flip-mode' : ''}`}>
       {state.screen === 'home' && <HomeScreen />}
 
       {state.screen === 'editor' && state.mode === 'simple' && <SimpleMode />}
+
+      {state.screen === 'editor' && state.mode === 'flip' && <FlipMode />}
 
       {state.screen === 'editor' && (state.mode === 'pro' || state.mode === 'paperPro') && <>
         <MenuBar />
