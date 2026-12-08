@@ -1849,6 +1849,22 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 }
 .paper-pro-switch button.active { background: #fffdf7; color: #3a3025; box-shadow: 1px 1px 0 #00000012; }
 
+.paper-skin-switch {
+  display: flex; align-items: center; padding: 1px; height: 21px; margin-right: 5px;
+  border: 1px solid #b9b9b9; border-radius: 999px; background: #f4f4f4;
+}
+.paper-skin-switch button {
+  height: 17px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent;
+  color: #777; font-size: 9px; font-weight: 700; line-height: 1;
+}
+.paper-skin-switch button.active { background: #d4d4d4; color: #222; box-shadow: 0 1px 1px #00000014; }
+.app-shell.dark .paper-skin-switch { background: #2a2a2a; border-color: #555; }
+.app-shell.dark .paper-skin-switch button { color: #aaa; }
+.app-shell.dark .paper-skin-switch button.active { background: #3d3d3d; color: #fff; }
+.app-shell.paper-pro-mode .paper-skin-switch { background: #fffaf0aa; border-color: #c4ad86; }
+.app-shell.paper-pro-mode .paper-skin-switch button { color: #7d6a4f; }
+.app-shell.paper-pro-mode .paper-skin-switch button.active { background: #fffdf7; color: #3a3025; }
+
 .app-shell.paper-pro-mode .app-top {
   background: #f6ecd9;
   border-bottom: 2px solid #c4ad86;
