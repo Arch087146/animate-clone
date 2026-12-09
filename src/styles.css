@@ -2857,3 +2857,44 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
   letter-spacing: .16em; color: var(--sm-muted);
   border-top: 1.5px dashed var(--sm-ink);
 }
+
+/* Ink borders are reserved for selected controls; everything else is paper-light. */
+.flip-paper-mode .flip-back,
+.flip-paper-mode .flip-undo-group button,
+.flip-paper-mode .flip-transport-group,
+.flip-paper-mode .flip-action-group,
+.flip-paper-mode .flip-action-group button,
+.flip-paper-mode .flip-frame-nav,
+.flip-paper-mode .flip-speed-control button,
+.flip-paper-mode .flip-layer-icon,
+.flip-paper-mode .flip-layer-dots,
+.flip-paper-mode .flip-stage-dots,
+.flip-paper-mode .flip-pop-head button,
+.flip-paper-mode .flip-pop-chips button,
+.flip-paper-mode .flip-pop-split button {
+  border: 1.5px solid var(--sm-line);
+}
+.flip-paper-mode .flip-brush-group { border-color: #dca58f; }
+.flip-paper-mode .flip-add-frame { border: 2px dashed var(--sm-line); }
+.flip-paper-mode .flip-add-layer { border: 1.5px solid #c58a72; }
+.flip-paper-mode .flip-pop-wide { border: 1.5px dashed var(--sm-line); }
+.flip-paper-mode .flip-layer-opacity b { border: 1.5px dashed var(--sm-line); }
+.flip-paper-mode .flip-workspace-switch,
+.flip-paper-mode .flip-skin-switch { border-color: var(--sm-line); }
+.flip-paper-mode .flip-workspace-switch button,
+.flip-paper-mode .flip-skin-switch button { border: 1.5px solid transparent; }
+.flip-paper-mode .flip-workspace-switch button.active,
+.flip-paper-mode .flip-skin-switch button.active { border-color: var(--sm-ink); }
+
+/* Only the selected tool / canvas toggle gets the black ink outline. */
+.flip-paper-mode .flip-tool { border: 1.5px solid #e7d9c0; }
+.flip-paper-mode .flip-tool.active {
+  border: 2px solid var(--sm-ink);
+  box-shadow: 2px 2px 0 #d8a899;
+}
+.flip-paper-mode .flip-canvas-toggles button { border: 1.5px solid var(--sm-line); }
+.flip-paper-mode .flip-canvas-toggles button.active {
+  border: 2px solid var(--sm-ink);
+  background: var(--sm-coral-soft); color: var(--sm-coral);
+  box-shadow: 2px 2px 0 #d8a899;
+}
