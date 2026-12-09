@@ -150,12 +150,12 @@ export default function App() {
   }, [dispatch])
 
   return (
-    <div className={`app-shell ${state.theme === 'dark' ? 'dark' : ''} ${state.screen === 'editor' && state.mode === 'simple' ? 'simple-mode' : ''} ${state.screen === 'editor' && state.mode === 'paperPro' ? 'paper-pro-mode' : ''} ${state.screen === 'editor' && state.mode === 'flip' ? 'flip-mode' : ''}`}>
+    <div className={`app-shell ${state.theme === 'dark' ? 'dark' : ''} ${state.screen === 'editor' && state.mode === 'simple' ? 'simple-mode' : ''} ${state.screen === 'editor' && state.mode === 'paperPro' ? 'paper-pro-mode' : ''} ${state.screen === 'editor' && (state.mode === 'flip' || state.mode === 'flipPaper') ? (state.mode === 'flipPaper' ? 'flip-mode flip-paper-mode' : 'flip-mode') : ''}`}>
       {state.screen === 'home' && <HomeScreen />}
 
       {state.screen === 'editor' && state.mode === 'simple' && <SimpleMode />}
 
-      {state.screen === 'editor' && state.mode === 'flip' && <FlipMode />}
+      {state.screen === 'editor' && (state.mode === 'flip' || state.mode === 'flipPaper') && <FlipMode />}
 
       {state.screen === 'editor' && (state.mode === 'pro' || state.mode === 'paperPro') && <>
         <MenuBar />

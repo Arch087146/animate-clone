@@ -201,7 +201,8 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
   const pathDraftFrameRef = useRef<number | null>(null)
   const pendingPathDraftRef = useRef<{ id: string; points: Point[] } | null>(null)
 
-  const backgroundSrc = state.mode === 'flip' ? project.backgroundImage?.src : undefined
+  const flipMode = state.mode === 'flip' || state.mode === 'flipPaper'
+  const backgroundSrc = flipMode ? project.backgroundImage?.src : undefined
   useEffect(() => {
     if (!backgroundSrc) {
       setBackgroundImage(null)
@@ -313,7 +314,7 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
     ctx.fillStyle = project.backgroundColor
     ctx.fillRect(0, 0, project.width, project.height)
 
-    if (state.mode === 'flip' && backgroundImage && project.backgroundImage) {
+    if (flipMode && backgroundImage && project.backgroundImage) {
       const bg = project.backgroundImage
       ctx.save()
       ctx.globalAlpha = bg.opacity
@@ -326,7 +327,7 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
     }
 
     if (gridVisible) {
-      ctx.strokeStyle = state.mode === 'flip' ? '#d9e5f4' : '#c8d4e0'
+      ctx.strokeStyle = state.mode === 'flipPaper' ? '#d8ccb7' : state.mode === 'flip' ? '#d9e5f4' : '#c8d4e0'
       ctx.lineWidth = 1 / zoom
       ctx.beginPath()
       for (let x = 0; x <= project.width; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, project.height) }

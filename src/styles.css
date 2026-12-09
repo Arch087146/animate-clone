@@ -2169,7 +2169,7 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .flip-rail {
   width: 126px; flex: 0 0 126px; min-height: 0; overflow-y: auto;
   display: flex; flex-direction: column; align-items: center;
-  padding: 14px 8px 16px; background: #f7f6f9; border-right: 1px solid #e9e6ee;
+  padding: 12px 8px 8px; background: #f7f6f9; border-right: 1px solid #e9e6ee;
   scrollbar-width: none;
 }
 .flip-rail::-webkit-scrollbar { width: 4px; }
@@ -2179,7 +2179,7 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
   font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
 }
 .flip-tool {
-  width: 100%; min-height: 50px; display: flex; flex-direction: column; align-items: center;
+  width: 100%; min-height: 45px; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 3px; padding: 4px 2px; margin: 0; border: 0; border-radius: 10px;
   background: transparent; color: #4d4855;
 }
@@ -2191,11 +2191,11 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .flip-tool.active .flip-tool-icon { background: #fff; box-shadow: 0 1px 3px #ff5a4f1f; }
 .flip-tool-label { font-size: 7.5px; font-weight: 600; line-height: 1; color: inherit; }
 .flip-swatch { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #2f2b36, 0 1px 3px #00000024; }
-.flip-color-tool { min-height: 46px; }
-.flip-canvas-label { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ece8f0; }
-.flip-canvas-toggles { display: flex; flex-direction: column; gap: 8px; }
+.flip-color-tool { min-height: 43px; }
+.flip-canvas-label { margin-top: 6px; padding-top: 8px; border-top: 1px solid #ece8f0; }
+.flip-canvas-toggles { display: flex; flex-direction: column; gap: 6px; }
 .flip-canvas-toggles button {
-  width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+  width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
   border: 1px solid #e4e0e9; border-radius: 50%; background: #fff; color: #6c6674;
   box-shadow: 0 1px 3px #2b25300f;
 }
@@ -2403,3 +2403,178 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
   .flip-play span { display: none; }
   .flip-play { min-width: 44px; }
 }
+
+/* ---------- Paper / Normal switch inside the Flip workspace ---------- */
+.flip-switches { display: flex; align-items: center; gap: 6px; margin-left: 10px; }
+.flip-workspace-switch {
+  display: flex; align-items: center; padding: 1px; height: 22px;
+  border: 1px solid #e2dde9; border-radius: 999px; background: #f5f2f8;
+}
+.flip-workspace-switch button {
+  height: 18px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent;
+  color: #8b8493; font-size: 8.5px; font-weight: 700; line-height: 1;
+}
+.flip-workspace-switch button.active { background: #fff; color: #2d2933; box-shadow: 0 1px 2px #2b253014; }
+.flip-skin-switch {
+  display: flex; align-items: center; padding: 1px; height: 22px;
+  border: 1px solid #e2dde9; border-radius: 999px; background: #f5f2f8;
+}
+.flip-skin-switch button {
+  height: 18px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent;
+  color: #8b8493; font-size: 8.5px; font-weight: 700; line-height: 1;
+}
+.flip-skin-switch button.active { background: #fff; color: #2d2933; box-shadow: 0 1px 2px #2b253014; }
+
+/* Paper switch in the paper studio header */
+.simple-header .simple-skin-switch {
+  height: 28px; padding: 2px; border: 1.5px solid var(--sm-line);
+  background: var(--sm-cluster); box-shadow: 1px 2px 0 #0000000c;
+}
+.simple-header .simple-skin-switch button {
+  height: 22px; color: var(--sm-muted); font-family: var(--sm-font); font-size: 9.5px;
+}
+.simple-header .simple-skin-switch button.active { background: var(--sm-paper-2); color: var(--sm-ink); }
+
+/* ================================================================== *
+ * Paper skin for the Flip workspace. Same geometry as the replica;
+ * only the surfaces, ink and accent change to the paper palette.
+ * ================================================================== */
+.app-shell.flip-paper-mode { background: #eee6d6; }
+.flip-paper-mode .flip-shell {
+  background-color: #eee6d6; color: var(--sm-ink);
+  font-family: 'Balsamiq Sans', 'Comic Sans MS', cursive;
+  background-image:
+    radial-gradient(ellipse at 18% 0%, #fff8e9a8, transparent 54%),
+    radial-gradient(ellipse at 92% 100%, #e8cf9f33, transparent 52%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+  background-size: auto, auto, 180px 180px;
+}
+.flip-paper-mode .flip-topbar { background: #fbf6ec; border-bottom: 1px solid #ece0c9; }
+.flip-paper-mode .flip-topbar::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px;
+  background: repeating-linear-gradient(90deg, #d6c4a5 0 12px, transparent 12px 20px);
+  opacity: .45; pointer-events: none;
+}
+.flip-paper-mode .flip-back { color: #4a4036; }
+.flip-paper-mode .flip-back:hover { background: #f0e4cc; }
+.flip-paper-mode .flip-undo-group button { color: #a9997f; }
+.flip-paper-mode .flip-undo-group button:hover { background: #f0e4cc; color: #4a4036; }
+.flip-paper-mode .flip-brush-group { border-color: #dca58f; background: #fffaf0; }
+.flip-paper-mode .flip-brush-btn { border-right-color: #ead0bd; }
+.flip-paper-mode .flip-brush-btn:hover, .flip-paper-mode .flip-brush-btn.active,
+.flip-paper-mode .flip-more-btn:hover, .flip-paper-mode .flip-more-btn.active { background: #f8e2d5; color: #c9432e; }
+.flip-paper-mode .flip-more-btn { color: #7d6a4f; }
+.flip-paper-mode .flip-play,
+.flip-paper-mode .flip-export {
+  background: #e94f37; box-shadow: 2px 2px 0 #c9a76d55;
+}
+.flip-paper-mode .flip-play:hover,
+.flip-paper-mode .flip-export:hover { background: #d8432c; }
+.flip-paper-mode .flip-play.playing { background: #4a4036; }
+.flip-paper-mode .flip-transport-group { border-color: #e3d6bd; background: #fffaf0; }
+.flip-paper-mode .flip-transport-group button { color: #4a4036; }
+.flip-paper-mode .flip-transport-group button + button { border-left-color: #ece0c9; }
+.flip-paper-mode .flip-transport-group button:hover { background: #f8e2d5; color: #c9432e; }
+.flip-paper-mode .flip-workspace-switch,
+.flip-paper-mode .flip-skin-switch { border-color: #d6c4a5; background: #f6ecd9; }
+.flip-paper-mode .flip-workspace-switch button,
+.flip-paper-mode .flip-skin-switch button { color: #8b7a64; }
+.flip-paper-mode .flip-workspace-switch button.active,
+.flip-paper-mode .flip-skin-switch button.active { background: #fffdf7; color: #3a3025; box-shadow: 1px 1px 0 #00000012; }
+
+.flip-paper-mode .flip-rail { background: #f6efdf; border-right-color: #e3d6bd; }
+.flip-paper-mode .flip-rail-label { color: #b09c7d; }
+.flip-paper-mode .flip-tool { color: #5d5245; }
+.flip-paper-mode .flip-tool:hover { background: #efe2c9; color: #2f2a25; }
+.flip-paper-mode .flip-tool.active { background: #f8d3c8; color: #c9432e; }
+.flip-paper-mode .flip-tool.active .flip-tool-icon { background: #fffaf0; box-shadow: 1px 1px 0 #c9a76d44; }
+.flip-paper-mode .flip-canvas-label { border-top-color: #e3d6bd; }
+.flip-paper-mode .flip-canvas-toggles button { border-color: #e3d6bd; background: #fffaf0; color: #7d6a4f; box-shadow: 1px 1px 0 #00000010; }
+.flip-paper-mode .flip-canvas-toggles button:hover,
+.flip-paper-mode .flip-canvas-toggles button.active { background: #f8d3c8; border-color: #dca58f; color: #c9432e; }
+
+.flip-paper-mode .flip-stage,
+.flip-paper-mode .flip-stage .stage-area,
+.flip-paper-mode .flip-stage .stage-viewport { background: #eee6d6; }
+.flip-paper-mode .flip-stage .stage-canvas { background: #fffaf0; box-shadow: 0 1px 2px #b6a07733; }
+.flip-paper-mode .flip-stage .stage-shadow { box-shadow: 0 0 0 1px #ddd0b8 inset; }
+.flip-paper-mode .flip-stage-dots { background: #fffaf0; border-color: #e3d6bd; }
+.flip-paper-mode .flip-stage-dots i { background: #c0ae90; }
+.flip-paper-mode .flip-zoom { background: #4a4036; box-shadow: 2px 3px 0 #b6a07766; }
+
+.flip-paper-mode .flip-panel { background: #f7f0e0; border-left-color: #e3d6bd; }
+.flip-paper-mode .flip-add-frame { border-color: #ddcdb2; background: #fffaf0; color: #c9432e; }
+.flip-paper-mode .flip-add-frame:hover { border-color: #c9432e; background: #fdf1e2; }
+.flip-paper-mode .flip-action-group,
+.flip-paper-mode .flip-frame-nav { background: #efe3cc; }
+.flip-paper-mode .flip-action-group button { background: #fffaf0; color: #7d6a4f; }
+.flip-paper-mode .flip-action-group button:hover { color: #c9432e; box-shadow: 1px 1px 0 #c9a76d44; }
+.flip-paper-mode .flip-frame-nav button { color: #6b5c47; }
+.flip-paper-mode .flip-frame-nav button:hover { background: #fffaf0; color: #c9432e; }
+.flip-paper-mode .flip-frame-nav b { color: #4a4036; }
+.flip-paper-mode .flip-onion-note { color: #7f9fbd; }
+.flip-paper-mode .flip-frame-list { scrollbar-color: #d6c4a5 transparent; }
+.flip-paper-mode .flip-frame-list::-webkit-scrollbar-thumb { background: #d6c4a5; }
+.flip-paper-mode .flip-frame-card { background: #efe6d3; }
+.flip-paper-mode .flip-frame-card:hover { background: #eadcc2; }
+.flip-paper-mode .flip-frame-card.active { background: #f8d3c8; border-color: #c9432e; box-shadow: inset 0 0 0 1px #fff8ee; }
+.flip-paper-mode .flip-thumb-canvas { background: #efe6d3; }
+.flip-paper-mode .flip-frame-thumb i { background: #4a4036; }
+.flip-paper-mode .flip-frame-card.active .flip-frame-thumb i { background: #c9432e; }
+.flip-paper-mode .flip-frame-copy b { color: #4a4036; }
+.flip-paper-mode .flip-frame-card.active .flip-frame-copy b { color: #c9432e; }
+.flip-paper-mode .flip-frame-copy small { color: #a08c6e; }
+.flip-paper-mode .flip-frame-card.active .flip-frame-copy small { color: #d07a62; }
+.flip-paper-mode .flip-key-dot { background: #e0a08c; }
+.flip-paper-mode .flip-speed,
+.flip-paper-mode .flip-layers { border-top-color: #e3d6bd; }
+.flip-paper-mode .flip-speed-head { color: #6b5c47; }
+.flip-paper-mode .flip-speed-head b { color: #a08c6e; }
+.flip-paper-mode .flip-speed-control input::-webkit-slider-runnable-track {
+  background:
+    radial-gradient(circle, #c9b79a 0 1.4px, transparent 1.5px) 0 50% / 8px 4px repeat-x,
+    linear-gradient(#6b5c47, #6b5c47) 0 50% / 100% 1.5px no-repeat;
+}
+.flip-paper-mode .flip-speed-control input::-webkit-slider-thumb { background: #4a4036; border-color: #f7f0e0; }
+.flip-paper-mode .flip-speed-control input::-moz-range-track { background: #6b5c47; }
+.flip-paper-mode .flip-speed-control input::-moz-range-thumb { background: #4a4036; border-color: #f7f0e0; }
+.flip-paper-mode .flip-speed-control button { color: #7d6a4f; }
+.flip-paper-mode .flip-layers-head { color: #4a4036; }
+.flip-paper-mode .flip-add-layer { background: #f8d3c8; color: #c9432e; }
+.flip-paper-mode .flip-add-layer:hover { background: #f3c2b2; }
+.flip-paper-mode .flip-layer { border-color: #e3b7a4; background: #fbe3d6; }
+.flip-paper-mode .flip-layer.active { border-color: #d98a74; background: #f8d3c8; }
+.flip-paper-mode .flip-layer-icon,
+.flip-paper-mode .flip-layer-dots { color: #8b7a64; }
+.flip-paper-mode .flip-layer-icon:hover,
+.flip-paper-mode .flip-layer-dots:hover { background: #f3c2b2; color: #c9432e; }
+.flip-paper-mode .flip-layer-name b { color: #4a4036; }
+.flip-paper-mode .flip-layer-name span { color: #a08c6e; }
+.flip-paper-mode .flip-layer-opacity { color: #c9432e; }
+.flip-paper-mode .flip-layer-opacity input { accent-color: #c9432e; }
+.flip-paper-mode .flip-layer-opacity b { background: #fffaf0; color: #4a4036; }
+
+.flip-paper-mode .flip-popover {
+  background: #fffaf0; border-color: #e3d6bd;
+  box-shadow: 3px 4px 0 #b6a07744, 0 14px 40px #b6a07733;
+}
+.flip-paper-mode .flip-pop-head b { color: #3a3025; }
+.flip-paper-mode .flip-pop-head button { background: #f0e4cc; color: #7d6a4f; }
+.flip-paper-mode .flip-pop-brush-name { color: #c9432e; }
+.flip-paper-mode .flip-popover label { color: #7d6a4f; }
+.flip-paper-mode .flip-popover label b { color: #3a3025; }
+.flip-paper-mode .flip-popover input[type='range'] { accent-color: #c9432e; }
+.flip-paper-mode .flip-pop-chips button { border-color: #e3d6bd; background: #fdf5e8; color: #6b5c47; }
+.flip-paper-mode .flip-pop-chips button:hover { border-color: #c9432e; color: #c9432e; }
+.flip-paper-mode .flip-pop-swatches button { box-shadow: 0 0 0 1px #d6c4a5; }
+.flip-paper-mode .flip-pop-swatches button.active { box-shadow: 0 0 0 2px #c9432e; }
+.flip-paper-mode .flip-pop-fields input[type='color'] { border-color: #d6c4a5; background: #fffaf0; }
+.flip-paper-mode .flip-pop-more section { border-top-color: #ece0c9; }
+.flip-paper-mode .flip-pop-more h4 { color: #4a4036; }
+.flip-paper-mode .flip-pop-file,
+.flip-paper-mode .flip-pop-note { color: #a08c6e; }
+.flip-paper-mode .flip-pop-wide { border-color: #d6c4a5; background: #fffaf0; color: #6b5c47; }
+.flip-paper-mode .flip-pop-wide:hover { border-color: #c9432e; color: #c9432e; }
+.flip-paper-mode .flip-pop-danger { background: #f8d3c8; color: #b13c28; }
+.flip-paper-mode .flip-pop-split button { border-color: #e3d6bd; background: #fffaf0; color: #6b5c47; }
+.flip-paper-mode .flip-pop-split button.active { border-color: #c9432e; background: #f8d3c8; color: #c9432e; }

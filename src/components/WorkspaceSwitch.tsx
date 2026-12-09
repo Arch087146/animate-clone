@@ -11,7 +11,9 @@ const MODES: { mode: AppMode; label: string; title: string }[] = [
 export function WorkspaceSwitch({ className = '' }: { className?: string }) {
   const { state, dispatch } = useStore()
   const isActive = (mode: AppMode) =>
-    mode === 'paperPro' ? state.mode === 'paperPro' || state.mode === 'pro' : state.mode === mode
+    mode === 'paperPro' ? state.mode === 'paperPro' || state.mode === 'pro'
+      : mode === 'flip' ? state.mode === 'flip' || state.mode === 'flipPaper'
+        : state.mode === mode
   return (
     <div className={`workspace-switch ${className}`} role="tablist" aria-label="Workspace style">
       {MODES.map((item) => (
@@ -22,7 +24,12 @@ export function WorkspaceSwitch({ className = '' }: { className?: string }) {
           className={isActive(item.mode) ? 'active' : ''}
           title={item.title}
           onClick={() => {
-            if (item.mode === 'flip') localStorage.setItem('animate-flip-return', state.mode)
+            if (item.mode === 'flip') {
+              if (state.mode !== 'flipPaper' && state.mode !== 'flip') localStorage.setItem('animate-flip-return', state.mode)
+              const paperSkin = state.mode === 'simple' || state.mode === 'paperPro' || state.mode === 'flipPaper'
+              dispatch({ type: 'SET_MODE', mode: paperSkin ? 'flipPaper' : 'flip' })
+              return
+            }
             dispatch({ type: 'SET_MODE', mode: item.mode })
           }}
         >

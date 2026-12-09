@@ -114,7 +114,7 @@ const initialState: AppState = {
   theme: (localStorage.getItem('animate-theme') as 'dark' | 'light') || 'dark',
   mode: ((): AppMode => {
     const saved = localStorage.getItem('animate-mode')
-    return saved === 'pro' || saved === 'paperPro' || saved === 'flip' ? saved : 'simple'
+    return saved === 'pro' || saved === 'paperPro' || saved === 'flip' || saved === 'flipPaper' ? saved : 'simple'
   })(),
   screen: 'home' as AppScreen,
   toolSettings: createToolSettings(),
@@ -419,7 +419,7 @@ function reducer(store: Store, action: Action): Store {
           statusMessage:
             action.mode === 'simple' ? 'Simple'
               : action.mode === 'paperPro' ? 'Pro'
-                : action.mode === 'flip' ? ''
+                : action.mode === 'flip' || action.mode === 'flipPaper' ? ''
                   : 'Animate Pro',
         },
       }

@@ -4,8 +4,10 @@ import { Icon } from '../Icon'
 import { addPose } from '../poseActions'
 import { useStore } from '../store'
 import { FrameThumb } from './FrameThumb'
+import { SkinSwitch } from './SkinSwitch'
 import { Stage } from './Stage'
 import { WindowControls } from './WindowControls'
+import { WorkspaceSwitch } from './WorkspaceSwitch'
 import type { Layer, ToolId } from '../types'
 
 const FLIP_COLORS = ['#1f2430', '#ffffff', '#ff5a45', '#ff9f43', '#ffd93d', '#4cd964', '#34c3a6', '#2f8cff', '#7b61ff', '#ff5fa2', '#a06a4a', '#ff8a5c']
@@ -265,6 +267,11 @@ export function FlipMode() {
         <button className="flip-back" title="Back" aria-label="Back" onClick={goBack}>
           <Icon name="back" size={22} />
         </button>
+
+        <div className="flip-switches">
+          <WorkspaceSwitch className="flip-workspace-switch" />
+          <SkinSwitch className="flip-skin-switch" />
+        </div>
 
         <div className="flip-top-actions">
           <div className="flip-undo-group">

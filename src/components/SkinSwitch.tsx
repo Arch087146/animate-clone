@@ -1,26 +1,38 @@
 import { useStore } from '../store'
 
 /**
- * Toggles the Pro editor between the paper skin and the normal Animate look.
- * The project and current frame stay untouched.
+ * Paper / Normal skin switch. Paper keeps the current workspace and gives it
+ * the paper treatment; Normal moves to the neutral version of that workspace.
  */
 export function SkinSwitch({ className = '' }: { className?: string }) {
   const { state, dispatch } = useStore()
+  const paper = state.mode === 'simple' || state.mode === 'paperPro' || state.mode === 'flipPaper'
+
+  const choosePaper = () => {
+    if (state.mode === 'pro') dispatch({ type: 'SET_MODE', mode: 'paperPro' })
+    else if (state.mode === 'flip') dispatch({ type: 'SET_MODE', mode: 'flipPaper' })
+  }
+  const chooseNormal = () => {
+    if (state.mode === 'simple') dispatch({ type: 'SET_MODE', mode: 'pro' })
+    else if (state.mode === 'paperPro') dispatch({ type: 'SET_MODE', mode: 'pro' })
+    else if (state.mode === 'flipPaper') dispatch({ type: 'SET_MODE', mode: 'flip' })
+  }
+
   return (
-    <div className={`paper-skin-switch ${className}`} role="tablist" aria-label="Pro editor style">
+    <div className={`paper-skin-switch ${className}`} role="tablist" aria-label="Editor style">
       <button
         role="tab"
-        aria-selected={state.mode === 'paperPro'}
-        className={state.mode === 'paperPro' ? 'active' : ''}
-        title="Paper look"
-        onClick={() => dispatch({ type: 'SET_MODE', mode: 'paperPro' })}
+        aria-selected={paper}
+        className={paper ? 'active' : ''}
+        title="Paper style"
+        onClick={choosePaper}
       >Paper</button>
       <button
         role="tab"
-        aria-selected={state.mode === 'pro'}
-        className={state.mode === 'pro' ? 'active' : ''}
-        title="Normal Animate look"
-        onClick={() => dispatch({ type: 'SET_MODE', mode: 'pro' })}
+        aria-selected={!paper}
+        className={!paper ? 'active' : ''}
+        title="Normal style"
+        onClick={chooseNormal}
       >Normal</button>
     </div>
   )

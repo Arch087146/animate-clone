@@ -10,6 +10,7 @@ import { getActiveKeyframe } from '../utils'
 import { Stage } from './Stage'
 import { FrameThumb } from './FrameThumb'
 import { WindowControls } from './WindowControls'
+import { SkinSwitch } from './SkinSwitch'
 import { WorkspaceSwitch } from './WorkspaceSwitch'
 import type { Bone, Project, Shape, ToolId } from '../types'
 
@@ -308,6 +309,7 @@ export function SimpleMode() {
             <button className="simple-icon-btn" title={state.theme === 'dark' ? 'Switch to paper theme' : 'Switch to ink theme'} aria-label="Switch theme" onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={17} /></button>
           </div>
           <WorkspaceSwitch className="simple-workspace-switch" />
+          <SkinSwitch className="simple-skin-switch" />
           <button className="simple-export-btn" title="Export video, GIF and more" onClick={() => dispatch({ type: 'SET_PUBLISH_OPEN', open: true })}><Icon name="export" size={15} /> Export</button>
           <WindowControls />
         </div>
