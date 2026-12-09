@@ -2898,3 +2898,39 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
   background: var(--sm-coral-soft); color: var(--sm-coral);
   box-shadow: 2px 2px 0 #d8a899;
 }
+
+/* Paper Flip: inactive controls take the colour of the rail/panel they sit on. */
+.flip-paper-mode .flip-tool,
+.flip-paper-mode .flip-undo-group button,
+.flip-paper-mode .flip-back,
+.flip-paper-mode .flip-speed-control button,
+.flip-paper-mode .flip-pop-head button,
+.flip-paper-mode .flip-canvas-toggles button,
+.flip-paper-mode .flip-layer-icon,
+.flip-paper-mode .flip-layer-dots,
+.flip-paper-mode .flip-action-group button,
+.flip-paper-mode .flip-frame-nav button,
+.flip-paper-mode .flip-pop-chips button,
+.flip-paper-mode .flip-pop-split button,
+.flip-paper-mode .flip-add-frame { background: transparent; }
+.flip-paper-mode .flip-tool:hover { background: #f6e7cd; }
+.flip-paper-mode .flip-tool.active { background: var(--sm-coral-soft); }
+.flip-paper-mode .flip-transport-group,
+.flip-paper-mode .flip-action-group,
+.flip-paper-mode .flip-frame-nav { background: transparent; }
+.flip-paper-mode .flip-workspace-switch,
+.flip-paper-mode .flip-skin-switch { background: transparent; }
+.flip-paper-mode .flip-workspace-switch button,
+.flip-paper-mode .flip-skin-switch button { background: transparent; }
+.flip-paper-mode .flip-workspace-switch button.active,
+.flip-paper-mode .flip-skin-switch button.active { background: var(--sm-paper-2); }
+.flip-paper-mode .flip-canvas-toggles button.active { background: var(--sm-coral-soft); }
+.flip-paper-mode .flip-layer-icon:hover,
+.flip-paper-mode .flip-layer-dots:hover,
+.flip-paper-mode .flip-speed-control button:hover,
+.flip-paper-mode .flip-pop-head button:hover { background: #f6e7cd; }
+
+/* Inactive rail tools disappear into the sidebar; only hover/selection draw a card. */
+.flip-paper-mode .flip-tool { border-color: transparent; box-shadow: none; }
+.flip-paper-mode .flip-tool:hover { border-color: var(--sm-line); box-shadow: none; }
+.flip-paper-mode .flip-canvas-toggles button { background: transparent; }
