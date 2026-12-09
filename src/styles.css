@@ -2578,3 +2578,282 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .flip-paper-mode .flip-pop-danger { background: #f8d3c8; color: #b13c28; }
 .flip-paper-mode .flip-pop-split button { border-color: #e3d6bd; background: #fffaf0; color: #6b5c47; }
 .flip-paper-mode .flip-pop-split button.active { border-color: #c9432e; background: #f8d3c8; color: #c9432e; }
+
+/* Hand-made paper controls for the Flip workspace. Normal Flip stays clean. */
+.flip-paper-mode .flip-back {
+  border: 1.5px solid var(--sm-line); border-radius: 52% 46% 55% 45% / 48% 54% 46% 52%;
+  background: var(--sm-paper-2); box-shadow: 1px 2px 0 #00000014;
+}
+.flip-paper-mode .flip-back:hover { background: var(--sm-coral-soft); color: var(--sm-coral); transform: rotate(-4deg); }
+.flip-paper-mode .flip-undo-group button {
+  border: 1.5px solid transparent; border-radius: 50% 46% 52% 48%;
+}
+.flip-paper-mode .flip-undo-group button:hover { border-color: var(--sm-line); background: var(--sm-paper-2); transform: rotate(-3deg); }
+.flip-paper-mode .flip-brush-group {
+  border: 2px solid var(--sm-ink); border-radius: 12px 14px 11px 13px;
+  box-shadow: 2px 3px 0 #b6a07766;
+}
+.flip-paper-mode .flip-brush-btn { border-right: 1.5px dashed var(--sm-line); }
+.flip-paper-mode .flip-brush-btn:hover,
+.flip-paper-mode .flip-brush-btn.active,
+.flip-paper-mode .flip-more-btn:hover,
+.flip-paper-mode .flip-more-btn.active { background: var(--sm-coral-soft); }
+.flip-paper-mode .flip-play,
+.flip-paper-mode .flip-export {
+  border: 2px solid var(--sm-ink); box-shadow: 2px 3px 0 var(--sm-shadow);
+  transition: transform .14s ease, background .14s ease;
+}
+.flip-paper-mode .flip-play { border-radius: 999px; }
+.flip-paper-mode .flip-export { border-radius: 13px 15px 11px 14px; }
+.flip-paper-mode .flip-play:hover,
+.flip-paper-mode .flip-export:hover { transform: translateY(-1px) rotate(-1deg); }
+.flip-paper-mode .flip-transport-group {
+  border: 1.5px solid var(--sm-line); border-radius: 12px 14px 11px 13px;
+  box-shadow: 1px 2px 0 #00000012;
+}
+.flip-paper-mode .flip-transport-group button + button { border-left: 1.5px dashed var(--sm-line); }
+.flip-paper-mode .flip-transport-group button:hover { background: #f6e7cd; }
+.flip-paper-mode .flip-workspace-switch,
+.flip-paper-mode .flip-skin-switch { border-width: 1.5px; box-shadow: 1px 2px 0 #0000000f; }
+
+.flip-paper-mode .flip-tool {
+  border: 1.5px solid transparent; border-radius: 12px 14px 11px 13px;
+  transition: background .14s ease, color .14s ease, transform .14s ease, border-color .14s ease;
+}
+.flip-paper-mode .flip-tool:hover {
+  background: #f6e7cd; border-color: var(--sm-line); transform: rotate(-1deg) translateY(-1px);
+}
+.flip-paper-mode .flip-tool.active {
+  border-color: var(--sm-coral); box-shadow: 1px 2px 0 #d8a899;
+  transform: rotate(-.6deg) translateY(-1px);
+}
+.flip-paper-mode .flip-tool.active .flip-tool-icon { background: var(--sm-paper-2); }
+.flip-paper-mode .flip-swatch { border-radius: 52% 46% 55% 45%; box-shadow: 0 0 0 1.5px var(--sm-ink), 1px 2px 0 #00000020; }
+.flip-paper-mode .flip-canvas-toggles button {
+  border: 1.5px solid var(--sm-line); border-radius: 52% 46% 55% 45% / 48% 54% 46% 52%;
+  background: var(--sm-paper-2); box-shadow: 1px 2px 0 #00000014;
+}
+.flip-paper-mode .flip-canvas-toggles button:hover { border-color: var(--sm-coral); transform: rotate(-4deg); }
+.flip-paper-mode .flip-canvas-toggles button.active { border-color: var(--sm-coral); box-shadow: 1px 2px 0 #d8a899; }
+
+.flip-paper-mode .flip-add-frame {
+  border: 2px dashed var(--sm-line); border-radius: 12px 14px 11px 13px;
+  background: var(--sm-paper-2); box-shadow: 1px 2px 0 #00000012;
+}
+.flip-paper-mode .flip-add-frame:hover { border-color: var(--sm-coral); transform: rotate(-2deg); }
+.flip-paper-mode .flip-action-group {
+  background: transparent; border: 1.5px dashed var(--sm-line);
+  border-radius: 12px 14px 11px 13px; box-shadow: 1px 2px 0 #0000000f;
+}
+.flip-paper-mode .flip-action-group button {
+  border: 1.5px solid var(--sm-line); border-radius: 9px 11px 8px 10px;
+  background: var(--sm-paper-2); box-shadow: 1px 1px 0 #00000012;
+}
+.flip-paper-mode .flip-action-group button:hover { border-color: var(--sm-coral); transform: rotate(-2deg); }
+.flip-paper-mode .flip-pro-badge { border-radius: 5px 7px 4px 6px; background: var(--sm-purple); }
+.flip-paper-mode .flip-frame-nav {
+  border: 1.5px solid var(--sm-line); background: var(--sm-cluster);
+  border-radius: 10px 12px 9px 11px; box-shadow: 1px 2px 0 #00000010;
+}
+.flip-paper-mode .flip-frame-nav button { border-radius: 50% 46% 52% 48%; }
+.flip-paper-mode .flip-frame-nav button:hover { transform: rotate(-4deg); }
+.flip-paper-mode .flip-frame-card {
+  border: 2px solid transparent; border-radius: 10px 12px 9px 11px;
+  box-shadow: 1px 2px 0 #00000010;
+  transition: transform .14s ease, background .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+.flip-paper-mode .flip-frame-card:hover { border-color: var(--sm-timeline-line); transform: translateY(-1px); }
+.flip-paper-mode .flip-frame-card.active {
+  border-color: var(--sm-coral); box-shadow: 0 3px 0 var(--sm-coral-soft);
+  transform: translateY(-1px) rotate(-.5deg);
+}
+.flip-paper-mode .flip-thumb-canvas { border: 1px solid #eadfcd; border-radius: 4px; background: #fffdf6; }
+.flip-paper-mode .flip-frame-thumb i { border-radius: 4px 5px 3px 4px; }
+.flip-paper-mode .flip-speed-control button { border-radius: 50% 46% 52% 48%; }
+.flip-paper-mode .flip-speed-control button:hover { background: #f6e7cd; color: var(--sm-coral); transform: rotate(-4deg); }
+.flip-paper-mode .flip-add-layer {
+  border: 1.5px solid #c58a72; border-radius: 7px 9px 6px 8px;
+  box-shadow: 1px 1px 0 #d8a899;
+}
+.flip-paper-mode .flip-add-layer:hover { transform: rotate(-1.5deg); }
+.flip-paper-mode .flip-layers-pro { border-radius: 5px 6px 4px 5px; }
+.flip-paper-mode .flip-layer {
+  border-radius: 9px 11px 8px 10px; box-shadow: 1px 2px 0 #0000000f;
+}
+.flip-paper-mode .flip-layer-icon,
+.flip-paper-mode .flip-layer-dots { border-radius: 50% 46% 52% 48%; }
+.flip-paper-mode .flip-layer-opacity b { border: 1px dashed var(--sm-line); border-radius: 5px 6px 4px 5px; }
+.flip-paper-mode .flip-zoom {
+  border: 2px solid var(--sm-ink); background: #4a4036;
+  box-shadow: 2px 3px 0 var(--sm-shadow);
+}
+.flip-paper-mode .flip-zoom:hover { transform: translateY(-1px) rotate(-1deg); }
+.flip-paper-mode .flip-floating-size {
+  border: 2px solid var(--sm-ink); background: #4a4036;
+  border-radius: 12px 14px 11px 13px; box-shadow: 2px 3px 0 var(--sm-shadow);
+}
+.flip-paper-mode .flip-stage-dots {
+  border: 1.5px solid var(--sm-line); border-radius: 999px; box-shadow: 1px 2px 0 #00000012;
+}
+
+.flip-paper-mode .flip-popover {
+  border: 2px solid var(--sm-ink);
+  border-radius: 16px 20px 14px 18px / 18px 14px 20px 16px;
+  box-shadow: 4px 5px 0 #00000016, 0 14px 40px #b6a07733;
+}
+.flip-paper-mode .flip-pop-head button {
+  border: 1.5px solid var(--sm-line); border-radius: 50% 46% 52% 48%;
+}
+.flip-paper-mode .flip-pop-head button:hover { border-color: var(--sm-coral); color: var(--sm-coral); transform: rotate(-4deg); }
+.flip-paper-mode .flip-pop-chips button { border-radius: 7px 9px 6px 8px; box-shadow: 1px 1px 0 #0000000d; }
+.flip-paper-mode .flip-pop-chips button:hover { transform: rotate(-1.5deg); }
+.flip-paper-mode .flip-pop-swatches button { border-radius: 8px 10px 7px 9px; }
+.flip-paper-mode .flip-pop-swatches button:hover { transform: rotate(-3deg); }
+.flip-paper-mode .flip-pop-wide {
+  border-width: 1.5px; border-radius: 8px 10px 7px 9px; box-shadow: 1px 2px 0 #0000000d;
+}
+.flip-paper-mode .flip-pop-split button { border-radius: 7px 9px 6px 8px; box-shadow: 1px 1px 0 #0000000d; }
+.flip-paper-mode .flip-pop-danger { border: 1.5px solid #c58a72; border-radius: 7px 9px 6px 8px; }
+
+/* Stronger hand-drawn treatment for the paper Flip controls. */
+.flip-paper-mode .flip-undo-group { gap: 4px; }
+.flip-paper-mode .flip-undo-group button {
+  border: 1.5px solid var(--sm-line); background: var(--sm-paper-2);
+  box-shadow: 1px 2px 0 #00000012;
+}
+.flip-paper-mode .flip-undo-group button:hover { border-color: var(--sm-coral); box-shadow: 1px 2px 0 #d8a899; }
+.flip-paper-mode .flip-tool {
+  border: 1.5px solid #e7d9c0; background: #fdf7ea;
+  box-shadow: 1px 1px 0 #0000000d;
+}
+.flip-paper-mode .flip-tool:hover { background: #f6e7cd; box-shadow: 2px 2px 0 #00000012; }
+.flip-paper-mode .flip-tool.active { background: var(--sm-coral-soft); box-shadow: 2px 2px 0 #d8a899; }
+.flip-paper-mode .flip-tool.active .flip-tool-label {
+  text-decoration: underline wavy var(--sm-coral); text-underline-offset: 3px;
+}
+.flip-paper-mode .flip-canvas-label {
+  border-top: 1.5px dashed var(--sm-line); font-family: var(--sm-display);
+  font-size: 12px; letter-spacing: .06em; color: var(--sm-ink-soft);
+}
+.flip-paper-mode .flip-rail-label { font-family: var(--sm-display); font-size: 11px; letter-spacing: .1em; }
+.flip-paper-mode .flip-frame-nav button {
+  border: 1.5px solid transparent;
+}
+.flip-paper-mode .flip-frame-nav button:hover { border-color: var(--sm-line); background: var(--sm-paper-2); }
+.flip-paper-mode .flip-speed-control button {
+  border: 1.5px solid var(--sm-line); background: var(--sm-paper-2);
+  box-shadow: 1px 1px 0 #00000010;
+}
+.flip-paper-mode .flip-layer-icon,
+.flip-paper-mode .flip-layer-dots {
+  border: 1.5px solid transparent; background: #fff6e8;
+}
+.flip-paper-mode .flip-layer-icon:hover,
+.flip-paper-mode .flip-layer-dots:hover { border-color: var(--sm-line); }
+.flip-paper-mode .flip-add-frame { border-color: #c9b491; }
+.flip-paper-mode .flip-frame-card { background: #fbf3e3; }
+.flip-paper-mode .flip-frame-card:hover { background: #f6e7cd; }
+.flip-paper-mode .flip-speed-control input::-webkit-slider-thumb {
+  border: 2px solid var(--sm-paper-2); box-shadow: 1px 1px 0 #00000033;
+}
+
+/* Paper Flip: black ink outlines, matching the hand-drawn studio buttons. */
+.flip-paper-mode .flip-back,
+.flip-paper-mode .flip-undo-group button,
+.flip-paper-mode .flip-canvas-toggles button,
+.flip-paper-mode .flip-speed-control button,
+.flip-paper-mode .flip-pop-head button {
+  border: 1.5px solid var(--sm-ink);
+  box-shadow: 2px 2px 0 #00000018;
+}
+.flip-paper-mode .flip-back:hover,
+.flip-paper-mode .flip-undo-group button:hover,
+.flip-paper-mode .flip-canvas-toggles button:hover,
+.flip-paper-mode .flip-speed-control button:hover { border-color: var(--sm-coral); box-shadow: 2px 2px 0 #d8a899; }
+.flip-paper-mode .flip-tool {
+  border: 1.5px solid var(--sm-ink); background: var(--sm-paper-2);
+  box-shadow: 2px 2px 0 #00000016;
+}
+.flip-paper-mode .flip-tool.active { border-color: var(--sm-coral); box-shadow: 2px 2px 0 #d8a899; }
+.flip-paper-mode .flip-transport-group,
+.flip-paper-mode .flip-workspace-switch,
+.flip-paper-mode .flip-skin-switch,
+.flip-paper-mode .flip-action-group,
+.flip-paper-mode .flip-frame-nav {
+  border: 1.5px solid var(--sm-ink); box-shadow: 2px 2px 0 #00000015;
+}
+.flip-paper-mode .flip-action-group button {
+  border: 1.5px solid var(--sm-ink); box-shadow: 1px 1px 0 #00000018;
+}
+.flip-paper-mode .flip-add-frame { border: 2px dashed var(--sm-ink); }
+.flip-paper-mode .flip-add-layer { border: 1.5px solid var(--sm-ink); }
+.flip-paper-mode .flip-layer-icon,
+.flip-paper-mode .flip-layer-dots { border: 1.5px solid var(--sm-ink); background: var(--sm-paper-2); }
+.flip-paper-mode .flip-layer-opacity b { border: 1.5px dashed var(--sm-ink); }
+.flip-paper-mode .flip-stage-dots { border: 1.5px solid var(--sm-ink); }
+.flip-paper-mode .flip-pop-chips button,
+.flip-paper-mode .flip-pop-split button { border: 1.5px solid var(--sm-ink); box-shadow: 1px 1px 0 #00000016; }
+.flip-paper-mode .flip-pop-wide { border: 1.5px dashed var(--sm-ink); }
+.flip-paper-mode .flip-brush-group { border-color: var(--sm-ink); }
+
+/* Palette variables so the Flip paper skin can use the studio tokens. */
+.app-shell.flip-paper-mode {
+  --sm-paper: #f5ead7;
+  --sm-paper-2: #fffaf0;
+  --sm-paper-3: #ede0c8;
+  --sm-ink: #2f2a25;
+  --sm-ink-soft: #5d5245;
+  --sm-muted: #8b7a64;
+  --sm-line: #d6c4a5;
+  --sm-coral: #e94f37;
+  --sm-coral-soft: #f8d3c8;
+  --sm-teal: #3aa99a;
+  --sm-yellow: #f2c14e;
+  --sm-purple: #7a5c9e;
+  --sm-blue: #3e7cb1;
+  --sm-shadow: #b6a077;
+  --sm-cluster: rgba(255, 250, 240, .62);
+  --sm-font: 'Balsamiq Sans', 'Comic Sans MS', cursive;
+  --sm-display: 'Amatic SC', 'Balsamiq Sans', cursive;
+}
+
+/* Sketchy icon tilts and wobblier outlines for the paper Flip. */
+.flip-paper-mode .flip-shell svg { stroke-width: 1.85; }
+.flip-paper-mode .flip-tool {
+  border-radius: 13px 9px 14px 10px / 10px 14px 9px 13px;
+}
+.flip-paper-mode .flip-tool svg { transform: rotate(-3deg); }
+.flip-paper-mode .flip-tool:nth-of-type(even) svg { transform: rotate(2.5deg); }
+.flip-paper-mode .flip-tool:hover svg { transform: rotate(0) scale(1.06); }
+.flip-paper-mode .flip-back { border-radius: 50% 44% 56% 46% / 46% 56% 44% 52%; }
+.flip-paper-mode .flip-back svg { transform: rotate(2deg); }
+.flip-paper-mode .flip-undo-group button:first-child svg { transform: rotate(-5deg); }
+.flip-paper-mode .flip-undo-group button:last-child svg { transform: rotate(4deg); }
+.flip-paper-mode .flip-play svg { transform: rotate(-2deg); }
+.flip-paper-mode .flip-export svg { transform: rotate(2.5deg); }
+.flip-paper-mode .flip-transport-group button:first-child svg { transform: rotate(4deg); }
+.flip-paper-mode .flip-transport-group button:last-child svg { transform: rotate(-3deg); }
+.flip-paper-mode .flip-canvas-toggles button svg { transform: rotate(-3deg); }
+.flip-paper-mode .flip-canvas-toggles button:nth-child(even) svg { transform: rotate(3deg); }
+.flip-paper-mode .flip-add-frame { border-radius: 13px 9px 14px 10px / 10px 14px 9px 13px; }
+.flip-paper-mode .flip-add-frame svg { transform: rotate(-4deg); }
+.flip-paper-mode .flip-action-group button:nth-child(odd) svg { transform: rotate(-3deg); }
+.flip-paper-mode .flip-action-group button:nth-child(even) svg { transform: rotate(2.5deg); }
+.flip-paper-mode .flip-action-group button { border-radius: 9px 7px 10px 8px / 8px 10px 7px 9px; }
+.flip-paper-mode .flip-frame-nav button svg { transform: rotate(2deg); }
+.flip-paper-mode .flip-add-layer { border-radius: 8px 6px 9px 7px / 7px 9px 6px 8px; }
+.flip-paper-mode .flip-add-layer svg { transform: rotate(-4deg); }
+.flip-paper-mode .flip-layer-icon svg { transform: rotate(-3deg); }
+.flip-paper-mode .flip-layer-dots svg { transform: rotate(4deg); }
+.flip-paper-mode .flip-pop-head button svg { transform: rotate(-4deg); }
+.flip-paper-mode .flip-speed-control button svg { transform: rotate(-3deg); }
+
+.flip-paper-mode .flip-rail-label {
+  font-family: var(--sm-font); font-size: 9px; font-weight: 700;
+  letter-spacing: .16em; color: var(--sm-muted);
+}
+.flip-paper-mode .flip-canvas-label {
+  font-family: var(--sm-font); font-size: 9px; font-weight: 700;
+  letter-spacing: .16em; color: var(--sm-muted);
+  border-top: 1.5px dashed var(--sm-ink);
+}
