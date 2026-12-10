@@ -3065,3 +3065,19 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 }
 .app-shell.simple-normal-mode .status-toast::before { display: none; }
 .app-shell.dark.simple-normal-mode .status-toast { background: #333333; color: #f2f2f2; border-color: #555555; }
+
+/* Paper Pro: timeline frame-label footer */
+.app-shell.paper-pro-mode .timeline-footer {
+  background: linear-gradient(#f5ead6, #ecdfc7);
+  border-top: 1.5px solid #c4ad86;
+}
+.app-shell.paper-pro-mode .timeline-footer .toolbar-divider { background: #d8c6a5; }
+.app-shell.paper-pro-mode .timeline-footer .tl-footer-label { color: #5d4d38; }
+.app-shell.paper-pro-mode .timeline-footer .tl-footer-info { color: #7a664b; }
+.app-shell.paper-pro-mode .frame-label-input {
+  height: 19px; padding: 0 6px;
+  background: #fffdf7; border: 1.5px solid #c9b48f; border-radius: 7px 9px 6px 8px;
+  color: #3a3025;
+}
+.app-shell.paper-pro-mode .frame-label-input::placeholder { color: #a08c6e; }
+.app-shell.paper-pro-mode .frame-label-input:focus { outline: none; border-color: #338f83; }
