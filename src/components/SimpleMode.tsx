@@ -283,7 +283,7 @@ export function SimpleMode() {
           <button className="simple-home-btn" title="Back to home" aria-label="Back to home" onClick={() => dispatch({ type: 'SET_SCREEN', screen: 'home' })}>
             <Icon name="home" size={17} />
           </button>
-          <span className="simple-logo">Ani<span>mate</span><small>paper studio</small></span>
+          <span className="simple-logo">Ani<span>mate</span><small>{state.mode === 'simpleNormal' ? 'simple studio' : 'paper studio'}</small></span>
           <span className="simple-doc">
             <b>{project.name}</b>
             <small>{project.width} × {project.height} · {project.totalFrames} frames · {project.fps} fps</small>
@@ -306,7 +306,7 @@ export function SimpleMode() {
               <span>{state.playing ? 'Stop' : 'Play'}</span>
             </button>
             <button className={`simple-icon-btn ${settings.playbackMode === 'loop' ? 'active' : ''}`} title={`Playback: ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']} — click to change`} aria-label={`Playback ${PLAYBACK_LABELS[settings.playbackMode ?? 'loop']}`} onClick={cyclePlayback}><Icon name="redo" size={17} /></button>
-            <button className="simple-icon-btn" title={state.theme === 'dark' ? 'Switch to paper theme' : 'Switch to ink theme'} aria-label="Switch theme" onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={17} /></button>
+            <button className="simple-icon-btn" title={state.mode === 'simpleNormal' ? (state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme') : (state.theme === 'dark' ? 'Switch to paper theme' : 'Switch to ink theme')} aria-label="Switch theme" onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}><Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={17} /></button>
           </div>
           <WorkspaceSwitch className="simple-workspace-switch" />
           <SkinSwitch className="simple-skin-switch" />

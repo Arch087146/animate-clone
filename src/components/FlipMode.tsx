@@ -205,7 +205,7 @@ export function FlipMode() {
 
   const goBack = () => {
     const saved = localStorage.getItem('animate-flip-return')
-    dispatch({ type: 'SET_MODE', mode: saved === 'pro' || saved === 'paperPro' ? saved : 'simple' })
+    dispatch({ type: 'SET_MODE', mode: saved === 'pro' || saved === 'paperPro' || saved === 'simpleNormal' ? saved : 'simple' })
   }
 
   const cyclePlayback = () => {

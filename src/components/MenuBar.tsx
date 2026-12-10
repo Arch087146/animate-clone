@@ -142,8 +142,8 @@ export function MenuBar() {
       { label: 'Preferences...', shortcut: 'Ctrl+U', action: () => dispatch({ type: 'SET_PREFERENCES_OPEN', open: true }) },
     ],
     View: [
-      { label: 'Simple', action: () => dispatch({ type: 'SET_MODE', mode: 'simple' }) },
-      { label: 'Pro', action: () => dispatch({ type: 'SET_MODE', mode: 'paperPro' }) },
+      { label: 'Simple', action: () => dispatch({ type: 'SET_MODE', mode: state.mode === 'paperPro' ? 'simple' : 'simpleNormal' }) },
+      { label: 'Pro', action: () => dispatch({ type: 'SET_MODE', mode: state.mode === 'paperPro' ? 'paperPro' : 'pro' }) },
       { label: 'Flip Animation', action: () => { localStorage.setItem('animate-flip-return', state.mode); dispatch({ type: 'SET_MODE', mode: state.mode === 'paperPro' ? 'flipPaper' : 'flip' }) } },
       { label: 'Animate Pro', action: () => dispatch({ type: 'SET_MODE', mode: 'pro' }) },
       { separator: true },

@@ -10,10 +10,11 @@ export function SkinSwitch({ className = '' }: { className?: string }) {
 
   const choosePaper = () => {
     if (state.mode === 'pro') dispatch({ type: 'SET_MODE', mode: 'paperPro' })
+    else if (state.mode === 'simpleNormal') dispatch({ type: 'SET_MODE', mode: 'simple' })
     else if (state.mode === 'flip') dispatch({ type: 'SET_MODE', mode: 'flipPaper' })
   }
   const chooseNormal = () => {
-    if (state.mode === 'simple') dispatch({ type: 'SET_MODE', mode: 'pro' })
+    if (state.mode === 'simple') dispatch({ type: 'SET_MODE', mode: 'simpleNormal' })
     else if (state.mode === 'paperPro') dispatch({ type: 'SET_MODE', mode: 'pro' })
     else if (state.mode === 'flipPaper') dispatch({ type: 'SET_MODE', mode: 'flip' })
   }
