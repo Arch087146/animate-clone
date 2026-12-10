@@ -32,7 +32,7 @@ export type ShapeType =
   | 'ovalPrimitive'
   | 'image'
 
-export type Point = { x: number; y: number }
+export type Point = { x: number; y: number; pressure?: number }
 
 export interface BoneConstraint {
   enabled: boolean
@@ -287,6 +287,7 @@ export interface AppState {
   showToolOptions: boolean
   showPublish: boolean
   showPreferences: boolean
+  showDrawingPad: boolean
   publishFormat: string
   showTimeline: boolean
   clipboard: Shape[]

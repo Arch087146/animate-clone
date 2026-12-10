@@ -38,6 +38,13 @@ npm run dist         # rebuild and repackage into release/
 - Font family, size, bold/italic controls for text
 - Real eraser dragging, pen paths, lasso selection, eyedropper color picking
 
+### iPad drawing pad
+- **View → iPad Drawing Pad**, or the tablet button in Simple and Tablet Studio, starts a private pad server and shows a QR code
+- Scan the code in Safari on the same Wi-Fi; the pad is a full-screen canvas with pen, pencil, brush, color and size controls
+- **Apple Pencil pressure** changes line width while drawing, and **Pencil only** rejects fingers and palms so you can rest your hand on the screen
+- Strokes stream live onto the current layer and frame as real vector paths; pad undo removes the last stroke
+- The server binds to a private LAN address, rejects non-private peers and requires a fresh per-session token, so it is not reachable from the internet
+
 ### Animation
 - Layers, frames, keyframes, blank keyframes, frame spans, labels, playback, FPS, looping
 - Onion skinning with adjustable range and opacity, including **keyframes-only** ghosting

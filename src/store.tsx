@@ -46,6 +46,7 @@ export type Action =
   | { type: 'SET_TOOL_OPTIONS_OPEN'; open: boolean }
   | { type: 'SET_PUBLISH_OPEN'; open: boolean; format?: string }
   | { type: 'SET_PREFERENCES_OPEN'; open: boolean }
+  | { type: 'SET_DRAWING_PAD_OPEN'; open: boolean }
   | { type: 'SET_TOOL_SETTING'; key: keyof ToolSettings; value: number | string | boolean }
   | { type: 'CREATE_PROJECT'; templateId: string; preset?: CanvasPreset; name?: string; background?: string }
   | { type: 'SET_ONION_RANGE'; range: number }
@@ -122,6 +123,7 @@ const initialState: AppState = {
   showToolOptions: false,
   showPublish: false,
   showPreferences: false,
+  showDrawingPad: false,
   publishFormat: 'mp4',
   showTimeline: true,
   project: createInitialProject(),
@@ -434,6 +436,8 @@ function reducer(store: Store, action: Action): Store {
       return { ...store, state: { ...state, showPublish: action.open, publishFormat: action.open ? (action.format ?? 'mp4') : state.publishFormat } }
     case 'SET_PREFERENCES_OPEN':
       return { ...store, state: { ...state, showPreferences: action.open } }
+    case 'SET_DRAWING_PAD_OPEN':
+      return { ...store, state: { ...state, showDrawingPad: action.open } }
     case 'SET_TOOL_SETTING':
       return { ...store, state: { ...state, toolSettings: { ...state.toolSettings, [action.key]: action.value } as ToolSettings } }
     case 'CREATE_PROJECT': {

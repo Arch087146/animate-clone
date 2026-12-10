@@ -276,9 +276,9 @@ function pointAt(
   speeds: number[],
   maxSpeed: number,
   distance: number,
-): { point: Point; angle: number; speed: number } {
+): { point: Point; angle: number; speed: number; pressure: number } {
   if (points.length < 2) {
-    return { point: points[0] ?? { x: 0, y: 0 }, angle: 0, speed: 0 }
+    return { point: points[0] ?? { x: 0, y: 0 }, angle: 0, speed: 0, pressure: points[0]?.pressure ?? 1 }
   }
   let lo = 1
   let hi = points.length - 1
@@ -293,9 +293,14 @@ function pointAt(
   const segment = lengths[i] - lengths[i - 1]
   const t = segment === 0 ? 0 : Math.max(0, Math.min(1, (distance - lengths[i - 1]) / segment))
   return {
-    point: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
+    point: {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+      pressure: (a.pressure ?? 1) + ((b.pressure ?? 1) - (a.pressure ?? 1)) * t,
+    },
     angle: Math.atan2(b.y - a.y, b.x - a.x),
     speed: maxSpeed > 0 ? lerp(speeds[i - 1] ?? 0, speeds[i] ?? 0, t) / maxSpeed : 0,
+    pressure: (a.pressure ?? 1) + ((b.pressure ?? 1) - (a.pressure ?? 1)) * t,
   }
 }
 
@@ -667,6 +672,7 @@ function strokeTapered(
     const edgeFade = Math.min(edge, 2 - edge)
     let pressure = 1 - taper * (1 - Math.pow(Math.max(0, edgeFade), 0.45))
     pressure *= 1 - velocitySize * (speeds[i - 1] / maxSpeed) * 0.82
+    pressure *= 0.35 + 0.65 * clamp01(points[i].pressure ?? 1)
     ctx.lineWidth = Math.max(0.6, size * Math.max(0.08, pressure))
     ctx.beginPath()
     ctx.moveTo(points[i - 1].x, points[i - 1].y)
@@ -700,9 +706,24 @@ function renderCleanStroke(
   if (kind === 'highlighter') ctx.globalCompositeOperation = 'multiply'
 
   if (points.length === 1) {
+    const pressure = points[0].pressure ?? 1
     ctx.beginPath()
-    ctx.arc(points[0].x, points[0].y, size / 2, 0, Math.PI * 2)
+    ctx.arc(points[0].x, points[0].y, (size / 2) * (0.35 + 0.65 * clamp01(pressure)), 0, Math.PI * 2)
     ctx.fill()
+    ctx.restore()
+    return
+  }
+
+  // A stroke carrying per-point pressure (Apple Pencil) is painted as a
+  // variable-width ribbon so the line thins and thickens with the nib.
+  if (points.some((pt) => pt.pressure != null) && kind !== 'calligraphy') {
+    const aspect = kind === 'felt' || kind === 'marker' || kind === 'highlighter' || kind === 'storyboard'
+      ? (p.aspect ?? 0.7)
+      : 1
+    fillRibbon(ctx, points, (index) => {
+      const pressure = clamp01(points[index].pressure ?? 1)
+      return (size / 2) * aspect * (0.35 + 0.65 * pressure)
+    })
     ctx.restore()
     return
   }
@@ -877,10 +898,12 @@ export function renderBrushStroke(
 
   for (let i = 0; i < dabCount; i++) {
     const t = dabCount === 1 ? 0 : i / (dabCount - 1)
-    const { point, angle, speed } = pointAt(points, lengths, speeds, maxSpeed, Math.min(total, t * total))
+    const { point, angle, speed, pressure: pointPressure } = pointAt(points, lengths, speeds, maxSpeed, Math.min(total, t * total))
     const edge = Math.min(t, 1 - t) * 2
     let pressure = 1 - p.taper * (1 - Math.pow(Math.max(0, edge), 0.45))
     pressure *= 1 - (p.velocitySize ?? 0) * speed * 0.82
+    // Apple Pencil (and any pressure-aware input) modulates the dab width.
+    pressure *= 0.35 + 0.65 * clamp01(pointPressure ?? 1)
     pressure = Math.max(0.08, pressure)
     const jitter = 1 + (rand() - 0.5) * 0.2
     const baseRx = (size / 2) * pressure * jitter
@@ -986,7 +1009,10 @@ export function smoothPoints(points: Point[], amount: number): Point[] {
       const b = result[i]
       const c = result[i + 1]
       const w = 0.25 + amount * 0.2
-      next.push({ x: b.x * (1 - w) + (a.x + c.x) * w * 0.5, y: b.y * (1 - w) + (a.y + c.y) * w * 0.5 })
+      const point: Point = { x: b.x * (1 - w) + (a.x + c.x) * w * 0.5, y: b.y * (1 - w) + (a.y + c.y) * w * 0.5 }
+      const pressures = [a.pressure, b.pressure, c.pressure].filter((value): value is number => typeof value === 'number')
+      if (pressures.length) point.pressure = pressures.reduce((sum, value) => sum + value, 0) / pressures.length
+      next.push(point)
     }
     result = next
   }

@@ -45,6 +45,7 @@ const paths: Record<string, ReactNode> = {
   chevronUp: <path d="M3 10l5-5 5 5" />,
   onion: <><circle cx="8" cy="8" r="6" strokeDasharray="2 2" /><circle cx="8" cy="8" r="3" strokeDasharray="2 2" /><circle cx="8" cy="8" r="1" fill="currentColor" /></>,
   grid: <><path d="M1 1h14v14H1zM1 5.5h14M1 10.5h14M5.5 1v14M10.5 1v14" /></>,
+  tablet: <><rect x="2.5" y="1" width="11" height="14" rx="2" /><path d="M7 12.5h2" /></>,
   ruler: <><rect x="1" y="4" width="14" height="8" rx="1" /><path d="M4 4v3M7 4v4M10 4v3M13 4v4" /></>,
   bone: <><path d="M3.6 12.4a2 2 0 112.8-2.8l3.2-3.2a2 2 0 11-2.8-2.8l-3.2 3.2a2 2 0 110 2.8z" transform="rotate(0 8 8)" /><path d="M9.6 6a2 2 0 112.8-2.8l1.6 1.6a2 2 0 11-2.8 2.8z" /><circle cx="8" cy="8" r="1.2" fill="currentColor" /></>,
   moon: <path d="M13 10.5A6 6 0 015.5 3a6 6 0 107.5 7.5z" />,

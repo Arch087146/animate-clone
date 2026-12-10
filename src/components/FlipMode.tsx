@@ -278,6 +278,9 @@ export function FlipMode() {
             <button title="Undo (Ctrl+Z)" onClick={() => dispatch({ type: 'UNDO' })}><Icon name="undo" size={20} /></button>
             <button title="Redo (Ctrl+Shift+Z)" onClick={() => dispatch({ type: 'REDO' })}><Icon name="redo" size={20} /></button>
           </div>
+          <div className="flip-undo-group flip-pad-group">
+            <button title="Draw on your iPad" aria-label="iPad drawing pad" onClick={() => dispatch({ type: 'SET_DRAWING_PAD_OPEN', open: true })}><Icon name="tablet" size={20} /></button>
+          </div>
 
           <div className="flip-brush-group">
             <button

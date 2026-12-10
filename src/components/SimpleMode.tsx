@@ -310,6 +310,7 @@ export function SimpleMode() {
           </div>
           <WorkspaceSwitch className="simple-workspace-switch" />
           <SkinSwitch className="simple-skin-switch" />
+          <button className="simple-icon-btn simple-pad-btn" title="Draw on your iPad" aria-label="iPad drawing pad" onClick={() => dispatch({ type: 'SET_DRAWING_PAD_OPEN', open: true })}><Icon name="tablet" size={17} /></button>
           <button className="simple-export-btn" title="Export video, GIF and more" onClick={() => dispatch({ type: 'SET_PUBLISH_OPEN', open: true })}><Icon name="export" size={15} /> Export</button>
           <WindowControls />
         </div>

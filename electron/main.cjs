@@ -4,12 +4,15 @@ const fs = require('node:fs')
 const fsp = fs.promises
 const os = require('node:os')
 const { spawn } = require('node:child_process')
+const { createDrawingPad } = require('./drawing-pad.cjs')
 
 const dist = path.join(__dirname, '..', 'dist')
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, bypassCSP: true } },
 ])
+
+let mainWindow = null
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -28,6 +31,8 @@ function createWindow() {
   })
 
   Menu.setApplicationMenu(null)
+  mainWindow = win
+  win.on('closed', () => { if (mainWindow === win) mainWindow = null })
 
   if (process.env.VITE_DEV_SERVER_URL) {
     win.loadURL(process.env.VITE_DEV_SERVER_URL)
@@ -64,6 +69,24 @@ ipcMain.on('win:maximize', ({ sender }) => {
   else win.maximize()
 })
 ipcMain.on('win:close', ({ sender }) => BrowserWindow.fromWebContents(sender)?.close())
+
+/* ------------------------------------------------------------------ *
+ * iPad drawing pad
+ * ------------------------------------------------------------------ */
+
+const drawingPad = createDrawingPad({
+  getWindow: () => mainWindow,
+  pagePath: path.join(__dirname, 'pad.html'),
+})
+
+ipcMain.handle('pad:start', () => drawingPad.start())
+ipcMain.handle('pad:stop', () => drawingPad.stop())
+ipcMain.handle('pad:info', () => drawingPad.status())
+ipcMain.on('pad:meta', (_event, meta) => drawingPad.setMeta(meta))
+
+app.on('before-quit', () => {
+  drawingPad.stop().catch(() => {})
+})
 
 /* ------------------------------------------------------------------ *
  * Video / image export

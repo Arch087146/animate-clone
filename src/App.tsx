@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { HomeScreen } from './components/HomeScreen'
 import { MenuBar } from './components/MenuBar'
 import { PreferencesDialog } from './components/PreferencesDialog'
+import { DrawingPadDialog } from './components/DrawingPadDialog'
 import { PublishDialog } from './components/PublishDialog'
 import { SimpleMode } from './components/SimpleMode'
 import { FlipMode } from './components/FlipMode'
@@ -43,12 +44,36 @@ export default function App() {
   const stateRef = useRef(state)
   stateRef.current = state
 
+  // Keep the iPad pad's canvas in sync with the current document and frame.
+  useEffect(() => {
+    window.drawingPad?.setMeta({
+      width: state.project.width,
+      height: state.project.height,
+      name: state.project.name,
+      frame: state.currentFrame,
+      totalFrames: state.project.totalFrames,
+      background: state.project.backgroundColor,
+    })
+  }, [state.project.width, state.project.height, state.project.name, state.currentFrame, state.project.totalFrames, state.project.backgroundColor])
+
+  useEffect(() => {
+    const api = window.drawingPad
+    if (!api) return
+    let clients = 0
+    return api.onStatus((status) => {
+      if (status.clients > 0 && clients === 0) {
+        dispatch({ type: 'STATUS', message: 'iPad drawing pad connected' })
+      }
+      clients = status.clients
+    })
+  }, [dispatch])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       if (el && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return
       const state = stateRef.current
-      if (state.showTutorials || state.showPublish || state.showPreferences) return
+      if (state.showTutorials || state.showPublish || state.showPreferences || state.showDrawingPad) return
       const mod = e.ctrlKey || e.metaKey
       const key = e.key.toLowerCase()
 
@@ -173,6 +198,7 @@ export default function App() {
       <Tutorials />
       <PublishDialog />
       <PreferencesDialog />
+      <DrawingPadDialog />
     </div>
   )
 }

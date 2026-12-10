@@ -12,3 +12,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('export:progress', listener)
   },
 })
+
+contextBridge.exposeInMainWorld('drawingPad', {
+  info: () => ipcRenderer.invoke('pad:info'),
+  start: () => ipcRenderer.invoke('pad:start'),
+  stop: () => ipcRenderer.invoke('pad:stop'),
+  setMeta: (meta) => ipcRenderer.send('pad:meta', meta),
+  onInput: (callback) => {
+    const listener = (_event, payload) => callback(payload)
+    ipcRenderer.on('pad:input', listener)
+    return () => ipcRenderer.removeListener('pad:input', listener)
+  },
+  onStatus: (callback) => {
+    const listener = (_event, status) => callback(status)
+    ipcRenderer.on('pad:status', listener)
+    return () => ipcRenderer.removeListener('pad:status', listener)
+  },
+})

@@ -3081,3 +3081,111 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 }
 .app-shell.paper-pro-mode .frame-label-input::placeholder { color: #a08c6e; }
 .app-shell.paper-pro-mode .frame-label-input:focus { outline: none; border-color: #338f83; }
+
+/* ------------------------------------------------------------------ *
+ * iPad drawing pad dialog
+ * ------------------------------------------------------------------ */
+.pad-backdrop {
+  position: fixed; inset: 0; z-index: 540; display: grid; place-items: center;
+  background: #0b1220a8; backdrop-filter: blur(3px);
+}
+.pad-modal { width: min(580px, 94vw); }
+.pad-body { padding: 16px 18px 2px; overflow-y: auto; }
+.pad-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.pad-head b { font-size: 13px; letter-spacing: .1px; }
+.pad-head p { margin: 5px 0 0; color: #6b7280; font-size: 11px; line-height: 1.5; max-width: 340px; }
+.pad-state {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px;
+  border-radius: 999px; font-size: 10px; font-weight: 600; white-space: nowrap;
+  background: #eef0f4; color: #5c6472; border: 1px solid #e0e3ea;
+}
+.pad-state i { width: 6px; height: 6px; border-radius: 50%; background: #9aa3b1; }
+.pad-state.ready { background: #fff4dc; border-color: #ecd49a; color: #7a5b16; }
+.pad-state.ready i { background: #e0a52e; }
+.pad-state.connected { background: #e5f7ec; border-color: #b5e3c5; color: #1c6b3c; }
+.pad-state.connected i { background: #2fa75d; box-shadow: 0 0 0 3px #2fa75d22; }
+.pad-error, .pad-warning {
+  margin-top: 10px; padding: 8px 10px; border-radius: 6px; font-size: 10.5px; line-height: 1.5;
+}
+.pad-error { background: #fdecec; border: 1px solid #f1b9b9; color: #8d2a2a; }
+.pad-warning { background: #fff7e6; border: 1px solid #ecd9a8; color: #6b5a2c; }
+.pad-pair {
+  display: flex; gap: 16px; margin-top: 14px; padding: 14px;
+  border: 1px solid #e4e6ec; border-radius: 8px; background: #fafbfd;
+}
+.pad-qr {
+  flex: 0 0 168px; width: 168px; height: 168px; display: grid; place-items: center;
+  background: #fff; border: 1px solid #e0e3ea; border-radius: 6px; overflow: hidden;
+  color: #9aa3b1; font-size: 10px;
+}
+.pad-qr img { width: 100%; height: 100%; display: block; }
+.pad-pair-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.pad-pair-info label { font-size: 10px; font-weight: 700; color: #4a5261; text-transform: uppercase; letter-spacing: .5px; }
+.pad-url { display: flex; gap: 6px; }
+.pad-url input {
+  flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid #c7ccd6; border-radius: 5px;
+  background: #fff; color: #25304a; font: 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.pad-url input:focus { outline: 2px solid #1473e633; border-color: #1473e6; }
+.pad-url button {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
+  border: 1px solid #c7ccd6; border-radius: 5px; background: #fff; color: #3c4555; font-size: 10px; font-weight: 600;
+}
+.pad-url button:hover { background: #f1f4f9; }
+.pad-pair-info small { color: #707785; font-size: 10px; line-height: 1.45; }
+.pad-facts { display: flex; gap: 14px; color: #7a8290; font-size: 10px; }
+.pad-facts b { color: #4c5565; }
+.pad-steps { margin: 14px 0 0; padding-left: 18px; color: #4d5565; font-size: 11px; line-height: 1.75; }
+.pad-steps b { color: #2b3343; }
+.pad-note {
+  margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+  background: #fff7e6; border: 1px solid #ecd9a8; color: #6b5a2c; font-size: 10px; line-height: 1.5;
+}
+.pad-stopped {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 34px 0 30px; color: #6b7280; text-align: center;
+}
+.pad-stopped svg { color: #9aa3b1; }
+.pad-stopped b { color: #303747; font-size: 13px; }
+.pad-stopped span { font-size: 11px; }
+.pad-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; }
+.pad-actions button {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 14px;
+  border-radius: 5px; font-size: 11px; font-weight: 600;
+}
+.pad-secondary { border: 1px solid #c7ccd6; background: #fff; color: #3a4252; }
+.pad-secondary:hover { background: #f1f4f9; }
+.pad-secondary.danger:hover { border-color: #d13438; color: #d13438; background: #fff; }
+.pad-primary { border: 1px solid #0f62d6; background: #1473e6; color: #fff; }
+.pad-primary:hover { background: #0f62d6; }
+.pad-primary:disabled, .pad-secondary:disabled { opacity: .5; cursor: default; }
+
+.app-shell.dark .pad-modal { background: #25272c; color: #e6e8ec; }
+.app-shell.dark .pad-head b { color: #f2f3f6; }
+.app-shell.dark .pad-head p { color: #a7adb9; }
+.app-shell.dark .pad-state { background: #2f323a; border-color: #41454f; color: #b9bfca; }
+.app-shell.dark .pad-state.ready { background: #3b3118; border-color: #5e4c22; color: #e8c87a; }
+.app-shell.dark .pad-state.connected { background: #173a27; border-color: #23573a; color: #89d8a4; }
+.app-shell.dark .pad-pair { background: #202228; border-color: #3a3e47; }
+.app-shell.dark .pad-qr { background: #fff; border-color: #4a4e58; }
+.app-shell.dark .pad-pair-info label { color: #b7bdc8; }
+.app-shell.dark .pad-url input { background: #1b1d22; border-color: #4a4f59; color: #dfe3ea; }
+.app-shell.dark .pad-url button,
+.app-shell.dark .pad-secondary { background: #2b2e35; border-color: #484d57; color: #d4d8e0; }
+.app-shell.dark .pad-url button:hover,
+.app-shell.dark .pad-secondary:hover { background: #343840; }
+.app-shell.dark .pad-pair-info small,
+.app-shell.dark .pad-facts { color: #9aa1ad; }
+.app-shell.dark .pad-facts b { color: #c3c8d1; }
+.app-shell.dark .pad-steps { color: #b3b9c4; }
+.app-shell.dark .pad-steps b { color: #e4e7ec; }
+.app-shell.dark .pad-note { background: #3a3018; border-color: #5b4a22; color: #e2c98b; }
+.app-shell.dark .pad-stopped { color: #9aa1ad; }
+.app-shell.dark .pad-stopped b { color: #dfe3ea; }
+.app-shell.dark .pad-error { background: #3d2224; border-color: #6b3538; color: #f0b4b7; }
+.app-shell.dark .pad-warning { background: #3a3018; border-color: #5b4a22; color: #e2c98b; }
+
+@media (max-width: 620px) {
+  .pad-pair { flex-direction: column; align-items: center; }
+  .pad-pair-info { width: 100%; }
+}

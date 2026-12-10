@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#151517">
+<title>Animate Pad</title>
+<style>
+  :root {
+    --ink: #f1f1f3;
+    --muted: #9b9ba4;
+    --line: #2e2e33;
+    --panel: #1b1b1f;
+    --panel-2: #232329;
+    --accent: #1473e6;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #101012; color: var(--ink);
+    font: 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app {
+    display: flex; flex-direction: column; height: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: linear-gradient(#222227, #19191d);
+    border-bottom: 1px solid #000;
+    box-shadow: 0 1px 0 #333339 inset, 0 6px 20px #0007;
+    z-index: 3;
+  }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .group + .group { padding-left: 10px; border-left: 1px solid var(--line); }
+  button {
+    appearance: none; border: 1px solid #35353c; background: linear-gradient(#2a2a31, #212127);
+    color: var(--ink); border-radius: 9px; padding: 8px 12px; font: inherit; font-weight: 600;
+    min-height: 38px; cursor: pointer; touch-action: manipulation;
+  }
+  button:active { transform: translateY(1px); background: #2f2f37; }
+  button.icon { width: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  button.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .chip { padding: 8px 13px; color: #c9c9d1; }
+  .chip.active { background: var(--accent); border-color: #3d95ff; color: #fff; box-shadow: 0 0 0 1px #0b4da2 inset; }
+  .toggle { color: #c9c9d1; }
+  .toggle.on { background: #123a6b; border-color: #2b6cb0; color: #cfe6ff; }
+  #colors { gap: 7px; }
+  .swatch {
+    width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%;
+    border: 2px solid #111; box-shadow: 0 0 0 1px #4a4a52; background: #111;
+  }
+  .swatch.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+  .swatch.custom { position: relative; overflow: hidden; background: conic-gradient(#f44, #fd4, #4d6, #4ad, #74f, #f4a, #f44); }
+  .swatch.custom input { position: absolute; inset: -8px; width: 48px; height: 48px; opacity: 0; cursor: pointer; }
+  .size { gap: 8px; }
+  #size { width: 130px; accent-color: var(--accent); touch-action: manipulation; }
+  #sizeOut { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 22px; text-align: right; }
+  #stage {
+    position: relative; flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(1200px 700px at 50% 20%, #202027 0%, #121215 65%, #0c0c0e 100%);
+    touch-action: none;
+  }
+  #pad {
+    display: block; background: #fff; border-radius: 3px;
+    box-shadow: 0 2px 0 #0006, 0 22px 50px #0009, 0 0 0 1px #0008;
+    touch-action: none; cursor: crosshair;
+  }
+  #statusbar {
+    display: flex; align-items: center; gap: 12px; padding: 7px 14px;
+    color: var(--muted); font-size: 12px; background: #151518;
+    border-top: 1px solid #2a2a2f; z-index: 3;
+    padding-bottom: max(7px, env(safe-area-inset-bottom));
+  }
+  #dot { width: 8px; height: 8px; border-radius: 50%; background: #e5a13a; box-shadow: 0 0 8px #e5a13a88; }
+  #dot.ok { background: #3ddc84; box-shadow: 0 0 8px #3ddc8488; }
+  #statusbar .grow { flex: 1; }
+  #statusText { color: #d7d7de; }
+  #banner {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: #4a2319; border: 1px solid #a24a32; color: #ffd6c9;
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 4;
+  }
+  #banner.show { opacity: 1; }
+  #hint {
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    background: #0009; backdrop-filter: blur(3px);
+  }
+  #hint.hidden { display: none; }
+  #hint .card {
+    width: min(420px, 86vw); background: linear-gradient(#232329, #1a1a1f);
+    border: 1px solid #3a3a42; border-radius: 18px; padding: 22px 24px;
+    box-shadow: 0 24px 70px #000b;
+  }
+  #hint h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: .2px; }
+  #hint p { margin: 0 0 12px; color: #b9b9c3; font-size: 13.5px; line-height: 1.5; }
+  #hint ul { margin: 0 0 18px; padding-left: 18px; color: #b9b9c3; font-size: 13px; line-height: 1.7; }
+  #hint b { color: #fff; }
+  #hint button { width: 100%; padding: 12px; background: var(--accent); border-color: #3d95ff; color: #fff; font-size: 15px; }
+  body.minimal #bar, body.minimal #statusbar { display: none; }
+  #restore {
+    position: absolute; top: 12px; right: 12px; z-index: 6; display: none;
+    width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 12px;
+    background: #232329cc; backdrop-filter: blur(6px);
+  }
+  body.minimal #restore { display: inline-flex; align-items: center; justify-content: center; }
+  #restore svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @media (max-width: 760px) {
+    #bar { gap: 8px; padding: 8px 10px; }
+    .group + .group { padding-left: 0; border-left: 0; }
+    .chip { padding: 7px 10px; font-size: 13px; }
+    #size { width: 96px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div class="group">
+      <button id="undo" class="icon" title="Undo (last stroke)" aria-label="Undo">
+        <svg viewBox="0 0 20 20"><path d="M6 5L2 9l4 4"/><path d="M2 9h10a5 5 0 010 10h-3"/></svg>
+      </button>
+      <button id="redo" class="icon" title="Redo" aria-label="Redo">
+        <svg viewBox="0 0 20 20"><path d="M14 5l4 4-4 4"/><path d="M18 9H8a5 5 0 000 10h3"/></svg>
+      </button>
+    </div>
+    <div class="group" id="brushes">
+      <button class="chip active" data-brush="basic-pen">Pen</button>
+      <button class="chip" data-brush="krita_cc0_c2_pencil_2b_4">Pencil</button>
+      <button class="chip" data-brush="krita_cc0_c4_thin_brush_regular_7">Brush</button>
+    </div>
+    <div class="group" id="colors"></div>
+    <div class="group size">
+      <input id="size" type="range" min="1" max="60" step="1" value="6" aria-label="Brush size">
+      <output id="sizeOut">6</output>
+    </div>
+    <div class="group">
+      <button id="pencilOnly" class="toggle on" title="Ignore finger and palm input while you draw with Apple Pencil">Pencil only</button>
+      <button id="hideBar" class="icon" title="Hide toolbar" aria-label="Hide toolbar">
+        <svg viewBox="0 0 20 20"><path d="M5 12l5-5 5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="pad"></canvas>
+    <div id="banner">Pad disconnected — reconnecting…</div>
+    <button id="restore" title="Show toolbar" aria-label="Show toolbar">
+      <svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg>
+    </button>
+    <div id="hint">
+      <div class="card">
+        <h1>Animate Pad</h1>
+        <p>Draw here with your Apple Pencil. Strokes land in Animate as real vector lines on the current layer and frame.</p>
+        <ul>
+          <li><b>Rest your hand</b> — while Pencil only is on, fingers and palms never draw.</li>
+          <li><b>Pressure</b> changes line width automatically.</li>
+          <li><b>Undo</b> removes the last stroke from the project.</li>
+        </ul>
+        <button id="start">Start drawing</button>
+      </div>
+    </div>
+  </main>
+
+  <footer id="statusbar">
+    <span id="dot"></span>
+    <span id="statusText">Connecting…</span>
+    <span class="grow"></span>
+    <span id="docText"></span>
+    <span id="frameText"></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const TOKEN = new URLSearchParams(location.search).get('t') || ''
+  const withToken = (path) => path + (path.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(TOKEN)
+  const $ = (id) => document.getElementById(id)
+
+  const canvas = $('pad')
+  const ctx = canvas.getContext('2d')
+  const stage = $('stage')
+
+  const DEFAULT_META = { width: 1920, height: 1080, name: 'Animation', frame: 0, totalFrames: 1, background: '#ffffff' }
+  let meta = { ...DEFAULT_META }
+  let scale = 0.2
+  let dpr = Math.min(2, window.devicePixelRatio || 1)
+
+  const palette = ['#111111', '#ffffff', '#e5484d', '#f5a524', '#30a46c', '#1473e6', '#8e4ec6', '#8d6e63']
+  let style = { color: '#111111', size: 6, opacity: 1, brush: 'basic-pen' }
+
+  const strokes = []        // { id, color, size, brush, points: [{x,y,p}] } in normalized coords
+  const redoStack = []
+  let current = null        // active stroke
+  let lastMid = null
+  let penSeen = false
+  let pencilOnly = true
+  const touchIds = new Set()
+
+  /* ---------------- canvas sizing ---------------- */
+
+  function fit() {
+    const rect = stage.getBoundingClientRect()
+    const padding = 18
+    const availW = Math.max(40, rect.width - padding * 2)
+    const availH = Math.max(40, rect.height - padding * 2)
+    scale = Math.max(0.01, Math.min(availW / meta.width, availH / meta.height))
+    const cssW = meta.width * scale
+    const cssH = meta.height * scale
+    canvas.style.width = cssW + 'px'
+    canvas.style.height = cssH + 'px'
+    dpr = Math.min(2, window.devicePixelRatio || 1)
+    canvas.width = Math.max(1, Math.round(cssW * dpr))
+    canvas.height = Math.max(1, Math.round(cssH * dpr))
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0)
+    redraw()
+  }
+
+  function pointInProject(p) {
+    return { x: p.x * meta.width, y: p.y * meta.height }
+  }
+
+  /* ---------------- painting ---------------- */
+
+  function dot(stroke, p) {
+    const radius = Math.max(0.5, (stroke.size * (0.35 + 0.65 * (p.p ?? 1))) / 2)
+    ctx.fillStyle = stroke.color
+    ctx.beginPath()
+    ctx.arc(p.x * meta.width, p.y * meta.height, radius, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  function drawStroke(stroke) {
+    const pts = stroke.points
+    if (!pts.length) return
+    ctx.strokeStyle = stroke.color
+    ctx.fillStyle = stroke.color
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    if (pts.length === 1) { dot(stroke, pts[0]); return }
+
+    let prev = pointInProject(pts[0])
+    let mid = prev
+    for (let i = 1; i < pts.length; i++) {
+      const next = pointInProject(pts[i])
+      const nextMid = { x: (prev.x + next.x) / 2, y: (prev.y + next.y) / 2 }
+      const pressure = pts[i].p ?? pts[i - 1].p ?? 1
+      ctx.lineWidth = Math.max(0.6, stroke.size * (0.35 + 0.65 * pressure))
+      ctx.beginPath()
+      ctx.moveTo(mid.x, mid.y)
+      ctx.quadraticCurveTo(prev.x, prev.y, nextMid.x, nextMid.y)
+      ctx.stroke()
+      prev = next
+      mid = nextMid
+    }
+    // Close the tiny gap between the last midpoint and the final sample.
+    ctx.beginPath()
+    ctx.moveTo(mid.x, mid.y)
+    ctx.lineTo(prev.x, prev.y)
+    ctx.stroke()
+  }
+
+  function redraw() {
+    ctx.save()
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0)
+    ctx.fillStyle = meta.background || '#ffffff'
+    ctx.fillRect(0, 0, meta.width, meta.height)
+    for (const stroke of strokes) drawStroke(stroke)
+    if (current) drawStroke(current)
+    ctx.restore()
+  }
+
+  /* ---------------- pointer handling ---------------- */
+
+  function pressureOf(e) {
+    if (e.pointerType !== 'pen') return undefined
+    const value = Number(e.pressure)
+    if (!Number.isFinite(value) || value <= 0) return 0.55
+    return Math.min(1, Math.max(0.05, value))
+  }
+
+  function pointFrom(e) {
+    const rect = canvas.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / Math.max(1, rect.width)
+    const y = (e.clientY - rect.top) / Math.max(1, rect.height)
+    const p = pressureOf(e)
+    return p === undefined
+      ? { x, y }
+      : { x, y, p }
+  }
+
+  function near(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y) < 0.0006
+  }
+
+  function newId() {
+    return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8)
+  }
+
+  function startStroke(e) {
+    const point = pointFrom(e)
+    current = { id: newId(), color: style.color, size: style.size, brush: style.brush, points: [point], pointerId: e.pointerId }
+    lastMid = pointInProject(point)
+    dot(current, point)
+    send('start', [point], true)
+  }
+
+  function appendStroke(e) {
+    if (!current) return
+    const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : []
+    const events = coalesced && coalesced.length ? coalesced : [e]
+    const batch = []
+    for (const event of events) {
+      const point = pointFrom(event)
+      const previous = current.points[current.points.length - 1]
+      if (near(previous, point)) continue
+      current.points.push(point)
+      batch.push(point)
+      drawSegment(previous, point)
+    }
+    if (batch.length) send('move', batch, false)
+  }
+
+  function drawSegment(previous, point) {
+    const a = pointInProject(previous)
+    const b = pointInProject(point)
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    const pressure = point.p ?? previous.p ?? 1
+    ctx.strokeStyle = current.color
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = Math.max(0.6, current.size * (0.35 + 0.65 * pressure))
+    ctx.beginPath()
+    ctx.moveTo(lastMid ? lastMid.x : a.x, lastMid ? lastMid.y : a.y)
+    ctx.quadraticCurveTo(a.x, a.y, mid.x, mid.y)
+    ctx.stroke()
+    lastMid = mid
+  }
+
+  function finishStroke(cancelled) {
+    if (!current) return
+    const stroke = current
+    const last = stroke.points[stroke.points.length - 1]
+    if (cancelled) {
+      // Tell the app to drop the partial stroke, then clear the local echo.
+      send('cancel', [last], true)
+      current = null
+      lastMid = null
+      redraw()
+      return
+    }
+    // Send while current still points at this stroke, then commit the echo.
+    send('end', [last], true)
+    current = null
+    lastMid = null
+    strokes.push({ id: stroke.id, color: stroke.color, size: stroke.size, brush: stroke.brush, points: stroke.points })
+    redraw()
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'pen') penSeen = true
+    if (e.pointerType === 'touch') {
+      const coarse = (e.width && e.width > 45) || (e.height && e.height > 45)
+      if (pencilOnly || penSeen || coarse) return
+      touchIds.add(e.pointerId)
+      if (touchIds.size > 1) {
+        if (current && current.pointerId !== e.pointerId) finishStroke(true)
+        return
+      }
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    if (current) return
+    e.preventDefault()
+    try { canvas.setPointerCapture(e.pointerId) } catch { /* older Safari */ }
+    startStroke(e)
+  }, { passive: false })
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!current || e.pointerId !== current.pointerId) return
+    e.preventDefault()
+    appendStroke(e)
+  }, { passive: false })
+
+  canvas.addEventListener('pointerup', (e) => {
+    touchIds.delete(e.pointerId)
+    if (!current || e.pointerId !== current.pointerId) return
+    finishStroke(false)
+  })
+
+  canvas.addEventListener('pointercancel', (e) => {
+    touchIds.delete(e.pointerId)
+    if (current && e.pointerId === current.pointerId) finishStroke(true)
+  })
+
+  canvas.addEventListener('lostpointercapture', (e) => {
+    touchIds.delete(e.pointerId)
+    if (current && e.pointerId === current.pointerId) finishStroke(false)
+  })
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+  document.addEventListener('gesturestart', (e) => e.preventDefault())
+  document.addEventListener('gesturechange', (e) => e.preventDefault())
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false })
+
+  /* ---------------- network ---------------- */
+
+  let chain = Promise.resolve()
+  let pending = []
+  let flushTimer = null
+  let connected = false
+
+  function enqueue(payload, keepalive = false) {
+    chain = chain
+      .then(() => fetch(withToken('/stroke'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive,
+      }))
+      .then((response) => {
+        if (!response.ok) throw new Error('HTTP ' + response.status)
+        setConnected(true)
+      })
+      .catch(() => setConnected(false))
+    return chain
+  }
+
+  function flush() {
+    flushTimer = null
+    if (!pending.length || !current) return
+    const points = pending
+    pending = []
+    enqueue({
+      phase: 'move',
+      id: current.id,
+      points,
+      style: { color: current.color, size: current.size, opacity: style.opacity, brush: current.brush },
+    })
+  }
+
+  function send(phase, points, immediate) {
+    if (!current) return
+    if (phase === 'start') {
+      pending = []
+      enqueue({
+        phase: 'start',
+        id: current.id,
+        points,
+        style: { color: current.color, size: current.size, opacity: style.opacity, brush: current.brush },
+      })
+      return
+    }
+    if (phase === 'move') {
+      pending.push(...points)
+      if (!flushTimer) flushTimer = setTimeout(flush, 40)
+      return
+    }
+    // end / cancel
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null }
+    const tail = pending.concat(points)
+    pending = []
+    enqueue({
+      phase,
+      id: current.id,
+      points: tail.length ? tail : [current.points[current.points.length - 1]],
+      style: { color: current.color, size: current.size, opacity: style.opacity, brush: current.brush },
+    }, true)
+  }
+
+  function action(name) {
+    fetch(withToken('/action'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: name }),
+      keepalive: true,
+    }).catch(() => {})
+  }
+
+  function setConnected(next) {
+    if (connected === next) return
+    connected = next
+    $('dot').classList.toggle('ok', next)
+    $('statusText').textContent = next ? 'Connected' : 'Reconnecting…'
+    $('banner').classList.toggle('show', !next)
+  }
+
+  function setStatus(text) {
+    $('statusText').textContent = text
+  }
+
+  function refreshMetaText() {
+    $('docText').textContent = meta.name + ' · ' + meta.width + '×' + meta.height
+    $('frameText').textContent = 'frame ' + (Math.max(0, meta.frame) + 1) + '/' + Math.max(1, meta.totalFrames)
+  }
+
+  function updateMeta(next) {
+    if (!next) return
+    const sizeChanged = next.width !== meta.width || next.height !== meta.height
+    const backgroundChanged = next.background !== meta.background
+    meta = { ...meta, ...next }
+    refreshMetaText()
+    if (sizeChanged) fit()
+    else if (backgroundChanged) redraw()
+  }
+
+  /* ---------------- toolbar ---------------- */
+
+  const colors = $('colors')
+  palette.forEach((color, index) => {
+    const button = document.createElement('button')
+    button.className = 'swatch' + (index === 0 ? ' active' : '')
+    button.style.background = color
+    button.dataset.color = color
+    button.setAttribute('aria-label', 'Colour ' + color)
+    button.addEventListener('click', () => {
+      style.color = color
+      document.querySelectorAll('.swatch').forEach((node) => node.classList.toggle('active', node.dataset.color === color))
+    })
+    colors.appendChild(button)
+  })
+  const custom = document.createElement('button')
+  custom.className = 'swatch custom'
+  custom.title = 'Custom colour'
+  const picker = document.createElement('input')
+  picker.type = 'color'
+  picker.value = '#111111'
+  custom.appendChild(picker)
+  picker.addEventListener('input', () => {
+    style.color = picker.value
+    document.querySelectorAll('.swatch').forEach((node) => node.classList.remove('active'))
+    custom.classList.add('active')
+  })
+  picker.addEventListener('click', (e) => e.stopPropagation())
+  colors.appendChild(custom)
+
+  document.querySelectorAll('#brushes .chip').forEach((button) => {
+    button.addEventListener('click', () => {
+      style.brush = button.dataset.brush
+      document.querySelectorAll('#brushes .chip').forEach((node) => node.classList.toggle('active', node === button))
+    })
+  })
+
+  const sizeInput = $('size')
+  sizeInput.addEventListener('input', () => {
+    style.size = Number(sizeInput.value)
+    $('sizeOut').textContent = String(style.size)
+  })
+
+  const pencilToggle = $('pencilOnly')
+  pencilToggle.addEventListener('click', () => {
+    pencilOnly = !pencilOnly
+    pencilToggle.classList.toggle('on', pencilOnly)
+    pencilToggle.textContent = pencilOnly ? 'Pencil only' : 'Finger on'
+  })
+
+  $('undo').addEventListener('click', () => {
+    if (current || !strokes.length) return
+    const stroke = strokes.pop()
+    redoStack.push(stroke)
+    redraw()
+    action('undo')
+  })
+
+  $('redo').addEventListener('click', () => {
+    if (current) return
+    const stroke = redoStack.pop()
+    if (!stroke) return
+    strokes.push(stroke)
+    redraw()
+    action('redo')
+  })
+
+  $('hideBar').addEventListener('click', () => document.body.classList.add('minimal'))
+  $('restore').addEventListener('click', () => document.body.classList.remove('minimal'))
+  $('start').addEventListener('click', () => {
+    $('hint').classList.add('hidden')
+    try { localStorage.setItem('animate-pad-hint', '1') } catch { /* private mode */ }
+  })
+  try {
+    if (localStorage.getItem('animate-pad-hint') === '1') $('hint').classList.add('hidden')
+  } catch { /* private mode */ }
+
+  window.addEventListener('resize', () => fit())
+  window.addEventListener('orientationchange', () => setTimeout(fit, 250))
+
+  /* ---------------- boot ---------------- */
+
+  fetch(withToken('/meta'))
+    .then((response) => response.json())
+    .then((data) => { updateMeta(data); setConnected(true) })
+    .catch(() => setConnected(false))
+    .finally(() => fit())
+
+  const events = new EventSource(withToken('/events'))
+  events.onopen = () => setConnected(true)
+  events.onerror = () => setConnected(false)
+  events.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data)
+      if (data.meta) updateMeta(data.meta)
+    } catch { /* ignore malformed events */ }
+  }
+
+  refreshMetaText()
+  fit()
+})()
+</script>
+</body>
+</html>

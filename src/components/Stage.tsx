@@ -200,6 +200,10 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
   const [backgroundImage, setBackgroundImage] = useState<HTMLImageElement | null>(null)
   const pathDraftFrameRef = useRef<number | null>(null)
   const pendingPathDraftRef = useRef<{ id: string; points: Point[] } | null>(null)
+  const padRef = useRef<{ id: string; points: Point[]; style: PadStrokeStyle } | null>(null)
+  const padDraftRef = useRef<Shape | null>(null)
+  const padFrameRef = useRef<number | null>(null)
+  const padHandlerRef = useRef<(input: PadInput) => void>(() => {})
 
   const flipMode = state.mode === 'flip' || state.mode === 'flipPaper'
   const backgroundSrc = flipMode ? project.backgroundImage?.src : undefined
@@ -262,6 +266,97 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
     ctx.clearRect(0, 0, overlay.width, overlay.height)
     paintStrokeOnOverlay(shape)
   }
+
+  /* ---------------- iPad drawing pad input ---------------- */
+
+  const makePadStrokeShape = (points: Point[], style: PadStrokeStyle, id: string): Shape => createShape({
+    id,
+    name: `${getBrush(style.brush).name} · iPad`,
+    type: 'path',
+    x: 0, y: 0, width: project.width, height: project.height,
+    fill: 'none', stroke: style.color, strokeWidth: style.size,
+    opacity: style.opacity,
+    brush: {
+      id: style.brush, size: style.size, opacity: style.opacity,
+      flowScale: settings.flowScale, spacingScale: settings.spacingScale, scatterScale: settings.scatterScale,
+    },
+    points: smoothPoints(points, settings.smoothing),
+    closed: false,
+  })
+
+  const schedulePadPaint = () => {
+    if (padFrameRef.current !== null) return
+    padFrameRef.current = requestAnimationFrame(() => {
+      padFrameRef.current = null
+      const draft = padDraftRef.current
+      if (draft) paintLiveStroke(draft)
+    })
+  }
+
+  const handlePadInput = (input: PadInput) => {
+    if (input.type === 'action') {
+      if (padFrameRef.current !== null) cancelAnimationFrame(padFrameRef.current)
+      padFrameRef.current = null
+      padRef.current = null
+      padDraftRef.current = null
+      clearLiveStroke()
+      dispatch({ type: input.action === 'redo' ? 'REDO' : 'UNDO' })
+      return
+    }
+
+    const toProjectPoint = (point: PadStrokePoint): Point => ({
+      x: point.x * project.width,
+      y: point.y * project.height,
+      ...(point.p == null ? {} : { pressure: point.p }),
+    })
+
+    if (input.phase === 'start') {
+      padRef.current = { id: input.id, points: [toProjectPoint(input.points[0])], style: input.style }
+      padDraftRef.current = makePadStrokeShape(padRef.current.points, input.style, input.id)
+    } else {
+      const pad = padRef.current
+      if (!pad || pad.id !== input.id) return
+      for (const raw of input.points) {
+        const point = toProjectPoint(raw)
+        const last = pad.points[pad.points.length - 1]
+        if (Math.hypot(point.x - last.x, point.y - last.y) < 0.35) continue
+        pad.points.push(point)
+      }
+      if (input.phase === 'cancel') {
+        if (padFrameRef.current !== null) cancelAnimationFrame(padFrameRef.current)
+        padFrameRef.current = null
+        padRef.current = null
+        padDraftRef.current = null
+        clearLiveStroke()
+        return
+      }
+      padDraftRef.current = makePadStrokeShape(pad.points, pad.style, pad.id)
+      schedulePadPaint()
+      if (input.phase === 'end') {
+        if (padFrameRef.current !== null) cancelAnimationFrame(padFrameRef.current)
+        padFrameRef.current = null
+        clearLiveStroke()
+        if (pad.points.length > 1) {
+          dispatch({ type: 'ADD_SHAPE', shape: makePadStrokeShape(pad.points, pad.style, pad.id) })
+        }
+        padRef.current = null
+        padDraftRef.current = null
+      }
+    }
+    if (input.phase === 'start' || input.phase === 'move') schedulePadPaint()
+  }
+
+  padHandlerRef.current = handlePadInput
+
+  useEffect(() => {
+    const api = window.drawingPad
+    if (!api) return
+    return api.onInput((input) => padHandlerRef.current(input))
+  }, [])
+
+  useEffect(() => () => {
+    if (padFrameRef.current !== null) cancelAnimationFrame(padFrameRef.current)
+  }, [])
 
   /** Mirror axes for the Simple Mode symmetry guide. */
   const symmetryAxes = (): ((p: Point) => Point)[] => {
