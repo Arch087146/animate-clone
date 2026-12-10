@@ -54,7 +54,7 @@ export function PreferencesDialog() {
                 {([
                   { mode: 'simple', label: 'Simple', icon: 'beginner' },
                   { mode: 'paperPro', label: 'Pro', icon: 'pro' },
-                  { mode: 'flip', label: 'Flip', icon: 'grid' },
+                  { mode: 'flip', label: 'Tablet', icon: 'grid' },
                   { mode: 'pro', label: 'Animate Pro', icon: 'pro' },
                 ] as const).map((item) => (
                   <button key={item.mode} data-label={`${item.mode} mode`} className={state.mode === item.mode || (item.mode === 'simple' && state.mode === 'simpleNormal') || (item.mode === 'flip' && state.mode === 'flipPaper') ? 'active' : ''}

@@ -4,10 +4,10 @@ import type { AppMode } from '../types'
 const MODES: { mode: AppMode; label: string; title: string }[] = [
   { mode: 'simple', label: 'Simple', title: 'Friendly simple studio' },
   { mode: 'paperPro', label: 'Pro', title: 'Full editing tools' },
-  { mode: 'flip', label: 'Flip', title: 'Flip Animation style workspace' },
+  { mode: 'flip', label: 'Tablet', title: 'Tablet-style animation workspace' },
 ]
 
-/** The workspaces: Simple, Pro and the Flip replica. The Paper/Normal switch decides their skin. */
+/** The workspaces: Simple, Pro and the tablet style workspace. The Paper/Normal switch decides their skin. */
 export function WorkspaceSwitch({ className = '' }: { className?: string }) {
   const { state, dispatch } = useStore()
   const paperSkin = state.mode === 'simple' || state.mode === 'paperPro' || state.mode === 'flipPaper'

@@ -144,7 +144,7 @@ export function MenuBar() {
     View: [
       { label: 'Simple', action: () => dispatch({ type: 'SET_MODE', mode: state.mode === 'paperPro' ? 'simple' : 'simpleNormal' }) },
       { label: 'Pro', action: () => dispatch({ type: 'SET_MODE', mode: state.mode === 'paperPro' ? 'paperPro' : 'pro' }) },
-      { label: 'Flip Animation', action: () => { localStorage.setItem('animate-flip-return', state.mode); dispatch({ type: 'SET_MODE', mode: state.mode === 'paperPro' ? 'flipPaper' : 'flip' }) } },
+      { label: 'Tablet Studio', action: () => { localStorage.setItem('animate-flip-return', state.mode); dispatch({ type: 'SET_MODE', mode: state.mode === 'paperPro' ? 'flipPaper' : 'flip' }) } },
       { label: 'Animate Pro', action: () => dispatch({ type: 'SET_MODE', mode: 'pro' }) },
       { separator: true },
       { label: state.theme === 'dark' ? 'Light Theme' : 'Dark Theme', action: () => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' }) },
