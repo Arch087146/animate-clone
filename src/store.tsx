@@ -170,7 +170,7 @@ const withShapeCenter = (shape: Shape, center: Point): Shape => {
     ...shape,
     x: shape.x + dx,
     y: shape.y + dy,
-    points: shape.points?.map((p) => ({ x: p.x + dx, y: p.y + dy })),
+    points: shape.points?.map((p) => ({ x: p.x + dx, y: p.y + dy, ...(p.pressure == null ? {} : { pressure: p.pressure }) })),
   }
 }
 
@@ -555,7 +555,7 @@ function reducer(store: Store, action: Action): Store {
           name: `${shape.name} copy`,
           x: shape.x + 16,
           y: shape.y + 16,
-          points: shape.points?.map((pt) => ({ x: pt.x + 16, y: pt.y + 16 })),
+          points: shape.points?.map((pt) => ({ x: pt.x + 16, y: pt.y + 16, ...(pt.pressure == null ? {} : { pressure: pt.pressure }) })),
         }
         const ensured = ensureKeyframe(project, layer, idx)
         if (!ensured) return project
@@ -599,7 +599,7 @@ function reducer(store: Store, action: Action): Store {
         name: `${s.name} copy`,
         x: s.x + 20,
         y: s.y + 20,
-        points: s.points?.map((pt) => ({ x: pt.x + 20, y: pt.y + 20 })),
+        points: s.points?.map((pt) => ({ x: pt.x + 20, y: pt.y + 20, ...(pt.pressure == null ? {} : { pressure: pt.pressure }) })),
       }))
       const next = mutate(store, (project) => {
         const target = project.layers.find((l) => l.id === layerId)
@@ -750,7 +750,7 @@ function reducer(store: Store, action: Action): Store {
         name: `${item.name} instance`,
         x: s.x + 40,
         y: s.y + 40,
-        points: s.points?.map((pt) => ({ x: pt.x + 40, y: pt.y + 40 })),
+        points: s.points?.map((pt) => ({ x: pt.x + 40, y: pt.y + 40, ...(pt.pressure == null ? {} : { pressure: pt.pressure }) })),
       }))
       const next = mutate(store, (project) => {
         const layer = project.layers.find((l) => l.id === layerId)

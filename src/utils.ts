@@ -63,7 +63,13 @@ function interpolateShape(a: Shape, b: Shape | undefined, t: number, shapeTween:
     base.stroke = lerpColor(a.stroke, b.stroke, t)
     base.strokeWidth = lerp(a.strokeWidth, b.strokeWidth, t)
     if (a.points && b.points && a.points.length === b.points.length) {
-      base.points = a.points.map((p, i) => ({ x: lerp(p.x, b.points![i].x, t), y: lerp(p.y, b.points![i].y, t) }))
+      base.points = a.points.map((p, i) => ({
+        x: lerp(p.x, b.points![i].x, t),
+        y: lerp(p.y, b.points![i].y, t),
+        ...(p.pressure == null && b.points![i].pressure == null
+          ? {}
+          : { pressure: lerp(p.pressure ?? 1, b.points![i].pressure ?? 1, t) }),
+      }))
     }
   }
   return base
@@ -108,6 +114,7 @@ export function boneTransform(rest: Bone, current: Bone): RigidTransform {
 const applyTransform = (m: RigidTransform, p: Point): Point => ({
   x: m.cos * p.x - m.sin * p.y + m.tx,
   y: m.sin * p.x + m.cos * p.y + m.ty,
+  ...(p.pressure == null ? {} : { pressure: p.pressure }),
 })
 
 const multiplyTransforms = (a: RigidTransform, b: RigidTransform): RigidTransform => ({

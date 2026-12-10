@@ -249,7 +249,7 @@ export function SimpleMode() {
       height: shape.height * 1.2,
       x: cx - shape.width * 0.6,
       y: cy - shape.height * 0.6,
-      points: shape.points?.map((p) => ({ x: cx + (p.x - cx) * 1.2, y: cy + (p.y - cy) * 1.2 })),
+      points: shape.points?.map((p) => ({ x: cx + (p.x - cx) * 1.2, y: cy + (p.y - cy) * 1.2, ...(p.pressure == null ? {} : { pressure: p.pressure }) })),
     })
   }
 

@@ -198,7 +198,7 @@ function scaleShape(shape: Shape, sx: number, sy: number): Shape {
     ...shape,
     x: shape.x * sx, y: shape.y * sy,
     width: shape.width * sx, height: shape.height * sy,
-    points: shape.points?.map((p) => ({ x: p.x * sx, y: p.y * sy })),
+    points: shape.points?.map((p) => ({ x: p.x * sx, y: p.y * sy, ...(p.pressure == null ? {} : { pressure: p.pressure }) })),
   }
 }
 

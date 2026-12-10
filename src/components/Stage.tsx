@@ -143,7 +143,7 @@ function translateShape(shape: Shape, dx: number, dy: number): Partial<Shape> {
   return {
     x: shape.x + dx,
     y: shape.y + dy,
-    points: shape.points?.map((p) => ({ x: p.x + dx, y: p.y + dy })),
+    points: shape.points?.map((p) => ({ x: p.x + dx, y: p.y + dy, ...(p.pressure == null ? {} : { pressure: p.pressure }) })),
   }
 }
 
@@ -614,7 +614,7 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
       const sy = height / Math.max(1, origin.height)
       return {
         x, y, width, height,
-        points: origin.points.map((p) => ({ x: x + (p.x - minX) * sx, y: y + (p.y - minY) * sy })),
+        points: origin.points.map((p) => ({ x: x + (p.x - minX) * sx, y: y + (p.y - minY) * sy, ...(p.pressure == null ? {} : { pressure: p.pressure }) })),
       }
     }
     return { x, y, width, height }
@@ -954,7 +954,7 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
       const dy = p.y - drag.start.y
       dispatch({
         type: 'UPDATE_SHAPE', layerId: drag.layerId, shapeId: drag.origin.id,
-        patch: { x: drag.origin.x + dx, y: drag.origin.y + dy, points: drag.origin.points?.map((pt) => ({ x: pt.x + dx, y: pt.y + dy })) },
+        patch: { x: drag.origin.x + dx, y: drag.origin.y + dy, points: drag.origin.points?.map((pt) => ({ x: pt.x + dx, y: pt.y + dy, ...(pt.pressure == null ? {} : { pressure: pt.pressure }) })) },
       })
     } else if (drag.kind === 'resize') {
       dispatch({
