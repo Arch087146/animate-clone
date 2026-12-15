@@ -40,9 +40,11 @@ npm run dist         # rebuild and repackage into release/
 
 ### iPad drawing pad
 - **View → iPad Drawing Pad**, or the tablet button in Simple and Tablet Studio, starts a private pad server and shows a QR code
-- Scan the code in Safari on the same Wi-Fi; the pad is a full-screen canvas with pen, pencil, brush, color and size controls
+- Scan the code in Safari on the same Wi-Fi; the pad is a full-screen canvas with brush library, colour, size and light/dark controls
+- **Light and dark modes** with a one-tap toggle (remembers your choice, follows the system setting on first open)
+- **Full brush library** — tap the brush name to pick from the built-in pens, all 37 Krita brushes and the CC0 tips, with rendered previews, search and family filters
 - **Apple Pencil pressure** changes line width while drawing, and **Pencil only** rejects fingers and palms so you can rest your hand on the screen
-- Strokes stream live onto the current layer and frame as real vector paths; pad undo removes the last stroke
+- Strokes stream live onto the current layer and frame as real vector paths; pad undo removes the last stroke, and your brush, colour and size are remembered between sessions
 - The server binds to a private LAN address, rejects non-private peers and requires a fresh per-session token, so it is not reachable from the internet
 
 ### Animation

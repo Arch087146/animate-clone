@@ -54,11 +54,20 @@ declare global {
     lastClientAt: number
   }
 
+  interface PadBrush {
+    id: string
+    name: string
+    family: string
+    category: string
+    preview: string
+  }
+
   interface DrawingPadAPI {
     info: () => Promise<PadStatus>
     start: () => Promise<PadStatus>
     stop: () => Promise<PadStatus>
     setMeta: (meta: { width: number; height: number; name: string; frame: number; totalFrames: number; background?: string }) => void
+    setBrushes: (brushes: PadBrush[]) => void
     onInput: (callback: (input: PadInput) => void) => () => void
     onStatus: (callback: (status: PadStatus) => void) => () => void
   }
@@ -68,7 +77,5 @@ declare global {
     drawingPad?: DrawingPadAPI
   }
 }
-
-export {}
 
 export {}

@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('drawingPad', {
   start: () => ipcRenderer.invoke('pad:start'),
   stop: () => ipcRenderer.invoke('pad:stop'),
   setMeta: (meta) => ipcRenderer.send('pad:meta', meta),
+  setBrushes: (brushes) => ipcRenderer.send('pad:brushes', brushes),
   onInput: (callback) => {
     const listener = (_event, payload) => callback(payload)
     ipcRenderer.on('pad:input', listener)

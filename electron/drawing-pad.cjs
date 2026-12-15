@@ -121,12 +121,33 @@ function safeStyle(raw) {
   }
 }
 
+const BRUSH_FAMILIES = new Set(['Built-in', 'Krita CC0', 'CC0'])
+const BRUSH_ID = /^[a-z0-9_-]{1,80}$/i
+const PREVIEW_DATA = /^data:image\/png;base64,[a-z0-9+/=]+$/i
+
+function safeBrush(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  if (typeof raw.id !== 'string' || !BRUSH_ID.test(raw.id)) return null
+  if (typeof raw.name !== 'string' || !raw.name.trim()) return null
+  const preview = typeof raw.preview === 'string' && raw.preview.length <= 200_000 && PREVIEW_DATA.test(raw.preview)
+    ? raw.preview
+    : ''
+  return {
+    id: raw.id,
+    name: raw.name.trim().slice(0, 120),
+    family: BRUSH_FAMILIES.has(raw.family) ? raw.family : 'CC0',
+    category: typeof raw.category === 'string' ? raw.category.slice(0, 60) : 'Brushes',
+    preview,
+  }
+}
+
 function createDrawingPad({ getWindow, pagePath, log = console }) {
   let server = null
   let token = ''
   let port = 0
   let host = ''
   let addresses = []
+  let brushes = []
   let meta = {
     width: 1920, height: 1080, name: 'Animation',
     frame: 0, totalFrames: 1, background: '#ffffff',
@@ -175,6 +196,11 @@ function createDrawingPad({ getWindow, pagePath, log = console }) {
       ...(typeof next.background === 'string' && /^#[0-9a-f]{3,8}$/i.test(next.background) ? { background: next.background } : {}),
     }
     broadcast({ type: 'meta', meta })
+  }
+
+  const setBrushes = (list) => {
+    brushes = Array.isArray(list) ? list.slice(0, 400).map(safeBrush).filter(Boolean) : []
+    broadcast({ type: 'brushes', count: brushes.length })
   }
 
   const authorized = (req, url) => {
@@ -275,6 +301,11 @@ function createDrawingPad({ getWindow, pagePath, log = console }) {
       return
     }
 
+    if (req.method === 'GET' && url.pathname === '/brushes') {
+      sendJson(res, 200, { brushes })
+      return
+    }
+
     if (req.method === 'GET' && url.pathname === '/events') {
       res.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8',
@@ -365,7 +396,7 @@ function createDrawingPad({ getWindow, pagePath, log = console }) {
     return status()
   }
 
-  return { start, stop, status, setMeta, isPrivateAddress }
+  return { start, stop, status, setMeta, setBrushes, isPrivateAddress }
 }
 
 module.exports = { createDrawingPad, isPrivateAddress, lanAddresses, pagePath: path.join(__dirname, 'pad.html') }

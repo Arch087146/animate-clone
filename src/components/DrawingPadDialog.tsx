@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { Icon } from '../Icon'
+import { streamPadBrushCatalog } from '../padBrushes'
 import { useStore } from '../store'
 
 /** Pair an iPad as a pressure-sensitive drawing pad over the local Wi-Fi. */
@@ -44,6 +45,21 @@ export function DrawingPadDialog() {
     const off = api.onStatus((next) => { if (!cancelled) setStatus(next) })
     return () => { cancelled = true; off() }
   }, [open])
+
+  useEffect(() => {
+    if (!open || !status?.running) return
+    const api = window.drawingPad
+    if (!api) return
+    let unsubscribe: (() => void) | null = null
+    // Wait a tick so the dialog can paint before previews are rendered.
+    const timer = window.setTimeout(() => {
+      unsubscribe = streamPadBrushCatalog((brushes) => api.setBrushes(brushes))
+    }, 80)
+    return () => {
+      window.clearTimeout(timer)
+      unsubscribe?.()
+    }
+  }, [open, status?.running])
 
   useEffect(() => {
     if (!status?.url) { setQr(''); return }
@@ -154,7 +170,7 @@ export function DrawingPadDialog() {
                 <li>Connect the iPad to the same Wi-Fi as this computer.</li>
                 <li>Scan the code, or open the address in <b>Safari</b>.</li>
                 <li>Tap <b>Share → Add to Home Screen</b> to use it full screen.</li>
-                <li>Draw. Strokes land on the current layer and frame.</li>
+                <li>Draw. Choose any brush on the pad; strokes land on the current layer and frame.</li>
               </ol>
 
               <div className="pad-note">

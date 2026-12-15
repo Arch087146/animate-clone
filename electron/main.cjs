@@ -83,6 +83,7 @@ ipcMain.handle('pad:start', () => drawingPad.start())
 ipcMain.handle('pad:stop', () => drawingPad.stop())
 ipcMain.handle('pad:info', () => drawingPad.status())
 ipcMain.on('pad:meta', (_event, meta) => drawingPad.setMeta(meta))
+ipcMain.on('pad:brushes', (_event, brushes) => drawingPad.setBrushes(brushes))
 
 app.on('before-quit', () => {
   drawingPad.stop().catch(() => {})

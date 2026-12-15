@@ -2,6 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('animate-pad-theme')
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : (dark ? 'dark' : 'light')
+    } catch {
+      document.documentElement.dataset.theme = 'dark'
+    }
+  })()
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,17 +24,76 @@
     --ink: #f1f1f3;
     --muted: #9b9ba4;
     --line: #2e2e33;
+    --body: #101012;
+    --bar-a: #222227;
+    --bar-b: #19191d;
+    --bar-line: #000;
     --panel: #1b1b1f;
     --panel-2: #232329;
+    --stage-a: #202027;
+    --stage-b: #121215;
+    --stage-c: #0c0c0e;
+    --frame-shadow: 0 2px 0 #0006, 0 22px 50px #0009, 0 0 0 1px #0008;
+    --status-bg: #151518;
+    --status-line: #2a2a2f;
+    --card-a: #232329;
+    --card-b: #1a1a1f;
+    --card-line: #3a3a42;
+    --btn-a: #2a2a31;
+    --btn-b: #212127;
+    --btn-line: #35353c;
+    --btn-press: #2f2f37;
+    --btn-text: #c9c9d1;
+    --banner-bg: #4a2319;
+    --banner-line: #a24a32;
+    --banner-text: #ffd6c9;
+    --toggle-bg: #123a6b;
+    --toggle-line: #2b6cb0;
+    --toggle-text: #cfe6ff;
     --accent: #1473e6;
+    --accent-2: #3d95ff;
     color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --ink: #22242a;
+    --muted: #6b7280;
+    --line: #d9dbe2;
+    --body: #e9eaef;
+    --bar-a: #fbfbfd;
+    --bar-b: #eef0f5;
+    --bar-line: #d3d7e0;
+    --panel: #f7f8fb;
+    --panel-2: #eceef4;
+    --stage-a: #f5f6f9;
+    --stage-b: #e7e9ef;
+    --stage-c: #dcdfe8;
+    --frame-shadow: 0 2px 0 #0001, 0 18px 44px #0002, 0 0 0 1px #0002;
+    --status-bg: #f2f3f7;
+    --status-line: #d8dbe3;
+    --card-a: #ffffff;
+    --card-b: #f4f5f9;
+    --card-line: #d5d9e2;
+    --btn-a: #ffffff;
+    --btn-b: #eef0f5;
+    --btn-line: #ccd1db;
+    --btn-press: #e3e7ee;
+    --btn-text: #313640;
+    --banner-bg: #ffe9e3;
+    --banner-line: #e0a08e;
+    --banner-text: #7a2f1c;
+    --toggle-bg: #d9e9ff;
+    --toggle-line: #8fb6ea;
+    --toggle-text: #0d4c9e;
+    --accent: #1473e6;
+    --accent-2: #0f62d6;
+    color-scheme: light;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; height: 100%; overflow: hidden;
-    background: #101012; color: var(--ink);
+    background: var(--body); color: var(--ink);
     font: 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    overscroll-behavior: none; touch-action: none;
+    overscroll-behavior: none; touch-action: auto;
     -webkit-user-select: none; user-select: none;
   }
   #app {
@@ -32,94 +102,156 @@
   }
   #bar {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 10px 14px; background: linear-gradient(#222227, #19191d);
-    border-bottom: 1px solid #000;
-    box-shadow: 0 1px 0 #333339 inset, 0 6px 20px #0007;
-    z-index: 3;
+    padding: 10px 14px; background: linear-gradient(var(--bar-a), var(--bar-b));
+    border-bottom: 1px solid var(--bar-line);
+    box-shadow: 0 1px 0 var(--line) inset, 0 6px 20px #0007;
+    z-index: 3; touch-action: manipulation;
   }
   .group { display: flex; align-items: center; gap: 6px; }
   .group + .group { padding-left: 10px; border-left: 1px solid var(--line); }
   button {
-    appearance: none; border: 1px solid #35353c; background: linear-gradient(#2a2a31, #212127);
-    color: var(--ink); border-radius: 9px; padding: 8px 12px; font: inherit; font-weight: 600;
+    appearance: none; border: 1px solid var(--btn-line); background: linear-gradient(var(--btn-a), var(--btn-b));
+    color: var(--btn-text); border-radius: 9px; padding: 8px 12px; font: inherit; font-weight: 600;
     min-height: 38px; cursor: pointer; touch-action: manipulation;
   }
-  button:active { transform: translateY(1px); background: #2f2f37; }
+  button:active { transform: translateY(1px); background: var(--btn-press); }
   button.icon { width: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
   button.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .chip { padding: 8px 13px; color: #c9c9d1; }
-  .chip.active { background: var(--accent); border-color: #3d95ff; color: #fff; box-shadow: 0 0 0 1px #0b4da2 inset; }
-  .toggle { color: #c9c9d1; }
-  .toggle.on { background: #123a6b; border-color: #2b6cb0; color: #cfe6ff; }
+  .brush-btn {
+    display: inline-flex; align-items: center; gap: 8px; max-width: 240px; padding: 5px 10px 5px 6px;
+  }
+  .brush-btn img {
+    width: 54px; height: 24px; object-fit: contain; background: #fff; border-radius: 5px;
+    border: 1px solid var(--btn-line); flex: 0 0 auto;
+  }
+  .brush-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brush-btn svg { width: 12px; height: 12px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+  .toggle { color: var(--btn-text); }
+  .toggle.on { background: var(--toggle-bg); border-color: var(--toggle-line); color: var(--toggle-text); }
   #colors { gap: 7px; }
   .swatch {
     width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%;
-    border: 2px solid #111; box-shadow: 0 0 0 1px #4a4a52; background: #111;
+    border: 2px solid var(--bar-b); box-shadow: 0 0 0 1px var(--btn-line); background: #111;
   }
-  .swatch.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+  .swatch.active { box-shadow: 0 0 0 2px var(--bar-a), 0 0 0 4px var(--accent); }
   .swatch.custom { position: relative; overflow: hidden; background: conic-gradient(#f44, #fd4, #4d6, #4ad, #74f, #f4a, #f44); }
   .swatch.custom input { position: absolute; inset: -8px; width: 48px; height: 48px; opacity: 0; cursor: pointer; }
   .size { gap: 8px; }
   #size { width: 130px; accent-color: var(--accent); touch-action: manipulation; }
-  #sizeOut { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 22px; text-align: right; }
+  #sizeOut { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 24px; text-align: right; }
   #stage {
     position: relative; flex: 1; min-height: 0;
     display: flex; align-items: center; justify-content: center;
-    background:
-      radial-gradient(1200px 700px at 50% 20%, #202027 0%, #121215 65%, #0c0c0e 100%);
+    background: radial-gradient(1200px 700px at 50% 20%, var(--stage-a) 0%, var(--stage-b) 65%, var(--stage-c) 100%);
     touch-action: none;
   }
   #pad {
     display: block; background: #fff; border-radius: 3px;
-    box-shadow: 0 2px 0 #0006, 0 22px 50px #0009, 0 0 0 1px #0008;
+    box-shadow: var(--frame-shadow);
     touch-action: none; cursor: crosshair;
   }
   #statusbar {
     display: flex; align-items: center; gap: 12px; padding: 7px 14px;
-    color: var(--muted); font-size: 12px; background: #151518;
-    border-top: 1px solid #2a2a2f; z-index: 3;
+    color: var(--muted); font-size: 12px; background: var(--status-bg);
+    border-top: 1px solid var(--status-line); z-index: 3;
     padding-bottom: max(7px, env(safe-area-inset-bottom));
   }
   #dot { width: 8px; height: 8px; border-radius: 50%; background: #e5a13a; box-shadow: 0 0 8px #e5a13a88; }
   #dot.ok { background: #3ddc84; box-shadow: 0 0 8px #3ddc8488; }
   #statusbar .grow { flex: 1; }
-  #statusText { color: #d7d7de; }
+  #statusText { color: var(--ink); }
+  #docText, #frameText { white-space: nowrap; }
   #banner {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    background: #4a2319; border: 1px solid #a24a32; color: #ffd6c9;
+    background: var(--banner-bg); border: 1px solid var(--banner-line); color: var(--banner-text);
     padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
     opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 4;
   }
   #banner.show { opacity: 1; }
   #hint {
     position: absolute; inset: 0; z-index: 5;
-    display: flex; align-items: center; justify-content: center;
-    background: #0009; backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: #0006; backdrop-filter: blur(3px); overflow-y: auto;
   }
   #hint.hidden { display: none; }
   #hint .card {
-    width: min(420px, 86vw); background: linear-gradient(#232329, #1a1a1f);
-    border: 1px solid #3a3a42; border-radius: 18px; padding: 22px 24px;
-    box-shadow: 0 24px 70px #000b;
+    width: min(440px, 92vw); background: linear-gradient(var(--card-a), var(--card-b));
+    border: 1px solid var(--card-line); border-radius: 18px; padding: 22px 24px;
+    box-shadow: 0 24px 70px #0007;
   }
   #hint h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: .2px; }
-  #hint p { margin: 0 0 12px; color: #b9b9c3; font-size: 13.5px; line-height: 1.5; }
-  #hint ul { margin: 0 0 18px; padding-left: 18px; color: #b9b9c3; font-size: 13px; line-height: 1.7; }
-  #hint b { color: #fff; }
-  #hint button { width: 100%; padding: 12px; background: var(--accent); border-color: #3d95ff; color: #fff; font-size: 15px; }
+  #hint p { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  #hint ul { margin: 0 0 18px; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  #hint b { color: var(--ink); }
+  #hint button { width: 100%; padding: 12px; background: var(--accent); border-color: var(--accent-2); color: #fff; font-size: 15px; }
   body.minimal #bar, body.minimal #statusbar { display: none; }
   #restore {
     position: absolute; top: 12px; right: 12px; z-index: 6; display: none;
     width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 12px;
-    background: #232329cc; backdrop-filter: blur(6px);
+    background: var(--card-a); opacity: .92; backdrop-filter: blur(6px);
   }
   body.minimal #restore { display: inline-flex; align-items: center; justify-content: center; }
   #restore svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  :root[data-theme="dark"] #theme .sun { display: none; }
+  :root[data-theme="light"] #theme .moon { display: none; }
+
+  /* ---------------- brush library ---------------- */
+  #library {
+    position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center;
+    background: #0006; backdrop-filter: blur(4px); touch-action: auto;
+  }
+  #library.hidden { display: none; }
+  #library .sheet {
+    width: min(980px, 100%); height: min(88vh, 920px); display: flex; flex-direction: column; overflow: hidden;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--card-line);
+    border-radius: 18px 18px 0 0; box-shadow: 0 -20px 60px #0007;
+  }
+  .library-head {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-bottom: 1px solid var(--line); background: var(--card-b);
+  }
+  .library-head b { font-size: 15px; white-space: nowrap; }
+  .library-head .count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  #brushSearch {
+    flex: 1; min-width: 0; height: 38px; padding: 0 12px; font: inherit;
+    border: 1px solid var(--btn-line); border-radius: 9px; background: var(--card-a); color: var(--ink);
+    -webkit-user-select: text; user-select: text; touch-action: manipulation;
+  }
+  #brushSearch:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  #libraryDone { background: var(--accent); border-color: var(--accent-2); color: #fff; }
+  #brushFilters { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px 0; }
+  #brushFilters button { min-height: 32px; padding: 5px 12px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+  #brushFilters button.on { background: var(--accent); border-color: var(--accent-2); color: #fff; }
+  #brushList {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    grid-auto-rows: 88px; gap: 8px;
+    padding: 12px 14px calc(18px + env(safe-area-inset-bottom)); align-content: start;
+  }
+  .brush-card {
+    display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    height: 88px; min-height: 0; padding: 6px; border-radius: 10px; border: 1px solid var(--card-line);
+    background: var(--card-a); color: var(--ink); text-align: left; font-weight: 600; overflow: hidden;
+  }
+  .brush-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .brush-thumb {
+    flex: 0 0 38px; display: grid; place-items: center; height: 38px; border-radius: 6px; overflow: hidden;
+    background: #fff; color: #9aa3b1; font-size: 15px;
+  }
+  .brush-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .brush-name { flex: 0 0 auto; font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brush-cat { flex: 0 0 auto; font-size: 10px; font-weight: 500; line-height: 1.25; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brush-empty { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+  @media (min-width: 900px) {
+    #library { align-items: center; }
+    #library .sheet { border-radius: 18px; }
+  }
   @media (max-width: 760px) {
     #bar { gap: 8px; padding: 8px 10px; }
     .group + .group { padding-left: 0; border-left: 0; }
-    .chip { padding: 7px 10px; font-size: 13px; }
     #size { width: 96px; }
+    .brush-btn { max-width: 170px; }
   }
 </style>
 </head>
@@ -134,17 +266,23 @@
         <svg viewBox="0 0 20 20"><path d="M14 5l4 4-4 4"/><path d="M18 9H8a5 5 0 000 10h3"/></svg>
       </button>
     </div>
-    <div class="group" id="brushes">
-      <button class="chip active" data-brush="basic-pen">Pen</button>
-      <button class="chip" data-brush="krita_cc0_c2_pencil_2b_4">Pencil</button>
-      <button class="chip" data-brush="krita_cc0_c4_thin_brush_regular_7">Brush</button>
+    <div class="group">
+      <button id="brushBtn" class="brush-btn" title="Choose a brush" aria-label="Choose a brush">
+        <img id="brushImg" alt="" hidden>
+        <span id="brushLabel">Basic Pen</span>
+        <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
     </div>
     <div class="group" id="colors"></div>
     <div class="group size">
-      <input id="size" type="range" min="1" max="60" step="1" value="6" aria-label="Brush size">
+      <input id="size" type="range" min="1" max="120" step="1" value="6" aria-label="Brush size">
       <output id="sizeOut">6</output>
     </div>
     <div class="group">
+      <button id="theme" class="icon" title="Light and dark mode" aria-label="Toggle light and dark mode">
+        <svg class="sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.5v2.2M10 16.3v2.2M1.5 10h2.2M16.3 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></svg>
+        <svg class="moon" viewBox="0 0 20 20"><path d="M16.5 12.4A7 7 0 017.6 3.5a7.2 7.2 0 108.9 8.9z"/></svg>
+      </button>
       <button id="pencilOnly" class="toggle on" title="Ignore finger and palm input while you draw with Apple Pencil">Pencil only</button>
       <button id="hideBar" class="icon" title="Hide toolbar" aria-label="Hide toolbar">
         <svg viewBox="0 0 20 20"><path d="M5 12l5-5 5 5"/></svg>
@@ -164,8 +302,9 @@
         <p>Draw here with your Apple Pencil. Strokes land in Animate as real vector lines on the current layer and frame.</p>
         <ul>
           <li><b>Rest your hand</b> — while Pencil only is on, fingers and palms never draw.</li>
+          <li><b>Brushes</b> — tap the brush name to pick any brush from the library.</li>
+          <li><b>Light &amp; dark</b> — tap the sun or moon button.</li>
           <li><b>Pressure</b> changes line width automatically.</li>
-          <li><b>Undo</b> removes the last stroke from the project.</li>
         </ul>
         <button id="start">Start drawing</button>
       </div>
@@ -179,6 +318,24 @@
     <span id="docText"></span>
     <span id="frameText"></span>
   </footer>
+</div>
+
+<div id="library" class="hidden" role="dialog" aria-label="Brush library">
+  <div class="sheet">
+    <div class="library-head">
+      <b>Brushes</b>
+      <span class="count" id="brushCount"></span>
+      <input id="brushSearch" type="search" placeholder="Search brushes" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search brushes">
+      <button id="libraryDone">Done</button>
+    </div>
+    <div id="brushFilters">
+      <button data-family="all" class="on">All</button>
+      <button data-family="Krita CC0">Krita</button>
+      <button data-family="Built-in">Basic pens</button>
+      <button data-family="CC0">CC0 tips</button>
+    </div>
+    <div id="brushList"></div>
+  </div>
 </div>
 
 <script>
@@ -197,7 +354,18 @@
   let dpr = Math.min(2, window.devicePixelRatio || 1)
 
   const palette = ['#111111', '#ffffff', '#e5484d', '#f5a524', '#30a46c', '#1473e6', '#8e4ec6', '#8d6e63']
+  const BRUSH_ID = /^[a-z0-9_-]{1,80}$/i
   let style = { color: '#111111', size: 6, opacity: 1, brush: 'basic-pen' }
+
+  /* Restore the last brush, colour and size. */
+  try {
+    const saved = JSON.parse(localStorage.getItem('animate-pad-style') || 'null')
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.color === 'string' && /^#[0-9a-f]{6}$/i.test(saved.color)) style.color = saved.color
+      if (Number.isFinite(saved.size)) style.size = Math.min(120, Math.max(1, saved.size))
+      if (typeof saved.brush === 'string' && BRUSH_ID.test(saved.brush)) style.brush = saved.brush
+    }
+  } catch { /* private mode */ }
 
   const strokes = []        // { id, color, size, brush, points: [{x,y,p}] } in normalized coords
   const redoStack = []
@@ -205,7 +373,11 @@
   let lastMid = null
   let penSeen = false
   let pencilOnly = true
+  try { pencilOnly = localStorage.getItem('animate-pad-pencil') !== '0' } catch { /* private mode */ }
   const touchIds = new Set()
+
+  let brushes = []
+  let activeFamily = 'all'
 
   /* ---------------- canvas sizing ---------------- */
 
@@ -273,7 +445,8 @@
   function redraw() {
     ctx.save()
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0)
-    ctx.fillStyle = meta.background || '#ffffff'
+    const background = meta.background && meta.background !== 'transparent' ? meta.background : '#ffffff'
+    ctx.fillStyle = background
     ctx.fillRect(0, 0, meta.width, meta.height)
     for (const stroke of strokes) drawStroke(stroke)
     if (current) drawStroke(current)
@@ -494,10 +667,6 @@
     $('banner').classList.toggle('show', !next)
   }
 
-  function setStatus(text) {
-    $('statusText').textContent = text
-  }
-
   function refreshMetaText() {
     $('docText').textContent = meta.name + ' · ' + meta.width + '×' + meta.height
     $('frameText').textContent = 'frame ' + (Math.max(0, meta.frame) + 1) + '/' + Math.max(1, meta.totalFrames)
@@ -513,55 +682,219 @@
     else if (backgroundChanged) redraw()
   }
 
+  /* ---------------- theme ---------------- */
+
+  const themeColor = document.querySelector('meta[name="theme-color"]')
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme
+    $('theme').title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+    if (themeColor) themeColor.content = theme === 'dark' ? '#151517' : '#eef0f5'
+  }
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+  $('theme').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+    applyTheme(next)
+    try { localStorage.setItem('animate-pad-theme', next) } catch { /* private mode */ }
+  })
+
   /* ---------------- toolbar ---------------- */
 
   const colors = $('colors')
-  palette.forEach((color, index) => {
+  const custom = document.createElement('button')
+  const picker = document.createElement('input')
+
+  function markColor(color) {
+    document.querySelectorAll('.swatch').forEach((node) => {
+      node.classList.toggle('active', node.dataset.color === color)
+    })
+    if (!palette.includes(color)) custom.classList.add('active')
+  }
+
+  palette.forEach((color) => {
     const button = document.createElement('button')
-    button.className = 'swatch' + (index === 0 ? ' active' : '')
+    button.className = 'swatch'
     button.style.background = color
     button.dataset.color = color
     button.setAttribute('aria-label', 'Colour ' + color)
     button.addEventListener('click', () => {
       style.color = color
-      document.querySelectorAll('.swatch').forEach((node) => node.classList.toggle('active', node.dataset.color === color))
+      picker.value = color
+      markColor(color)
+      persistStyle()
     })
     colors.appendChild(button)
   })
-  const custom = document.createElement('button')
   custom.className = 'swatch custom'
   custom.title = 'Custom colour'
-  const picker = document.createElement('input')
   picker.type = 'color'
-  picker.value = '#111111'
+  picker.value = style.color
   custom.appendChild(picker)
   picker.addEventListener('input', () => {
     style.color = picker.value
-    document.querySelectorAll('.swatch').forEach((node) => node.classList.remove('active'))
-    custom.classList.add('active')
+    markColor(picker.value)
+    persistStyle()
   })
   picker.addEventListener('click', (e) => e.stopPropagation())
   colors.appendChild(custom)
-
-  document.querySelectorAll('#brushes .chip').forEach((button) => {
-    button.addEventListener('click', () => {
-      style.brush = button.dataset.brush
-      document.querySelectorAll('#brushes .chip').forEach((node) => node.classList.toggle('active', node === button))
-    })
-  })
+  markColor(style.color)
 
   const sizeInput = $('size')
+  const sizeOut = $('sizeOut')
+  sizeInput.value = String(style.size)
+  sizeOut.textContent = String(style.size)
   sizeInput.addEventListener('input', () => {
     style.size = Number(sizeInput.value)
-    $('sizeOut').textContent = String(style.size)
+    sizeOut.textContent = String(style.size)
+    persistStyle()
   })
 
   const pencilToggle = $('pencilOnly')
-  pencilToggle.addEventListener('click', () => {
-    pencilOnly = !pencilOnly
+  function applyPencilToggle() {
     pencilToggle.classList.toggle('on', pencilOnly)
     pencilToggle.textContent = pencilOnly ? 'Pencil only' : 'Finger on'
+  }
+  applyPencilToggle()
+  pencilToggle.addEventListener('click', () => {
+    pencilOnly = !pencilOnly
+    applyPencilToggle()
+    try { localStorage.setItem('animate-pad-pencil', pencilOnly ? '1' : '0') } catch { /* private mode */ }
   })
+
+  function persistStyle() {
+    try { localStorage.setItem('animate-pad-style', JSON.stringify(style)) } catch { /* private mode */ }
+  }
+
+  /* ---------------- brush library ---------------- */
+
+  const library = $('library')
+  const brushList = $('brushList')
+  const brushSearch = $('brushSearch')
+  const brushLabel = $('brushLabel')
+  const brushImg = $('brushImg')
+  const brushCount = $('brushCount')
+
+  function brushById(id) {
+    return brushes.find((brush) => brush.id === id) || null
+  }
+
+  function updateBrushButton() {
+    const brush = brushById(style.brush)
+    brushLabel.textContent = brush ? brush.name : 'Brush'
+    if (brush && brush.preview) {
+      brushImg.src = brush.preview
+      brushImg.hidden = false
+    } else {
+      brushImg.hidden = true
+      brushImg.removeAttribute('src')
+    }
+  }
+
+  function matchesBrush(brush, terms) {
+    const text = [brush.name, brush.family, brush.category].join(' ').toLowerCase()
+    return terms.every((term) => text.includes(term) || (term.endsWith('s') && text.includes(term.slice(0, -1))))
+  }
+
+  function renderBrushList() {
+    const terms = brushSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    const visible = brushes.filter((brush) => (
+      (activeFamily === 'all' || brush.family === activeFamily) && matchesBrush(brush, terms)
+    ))
+    brushList.replaceChildren()
+    if (!visible.length) {
+      const empty = document.createElement('div')
+      empty.className = 'brush-empty'
+      empty.textContent = brushes.length ? 'No brushes match that search.' : 'Brush library is loading…'
+      brushList.appendChild(empty)
+      return
+    }
+    for (const brush of visible) {
+      const card = document.createElement('button')
+      card.type = 'button'
+      card.className = 'brush-card' + (brush.id === style.brush ? ' active' : '')
+      card.dataset.id = brush.id
+      const thumb = document.createElement('span')
+      thumb.className = 'brush-thumb'
+      if (brush.preview) {
+        const img = document.createElement('img')
+        img.src = brush.preview
+        img.alt = ''
+        img.loading = 'lazy'
+        thumb.appendChild(img)
+      } else {
+        thumb.textContent = '✎'
+      }
+      const name = document.createElement('span')
+      name.className = 'brush-name'
+      name.textContent = brush.name
+      const category = document.createElement('span')
+      category.className = 'brush-cat'
+      category.textContent = brush.category
+      card.append(thumb, name, category)
+      card.addEventListener('click', () => {
+        style.brush = brush.id
+        persistStyle()
+        updateBrushButton()
+        brushList.querySelectorAll('.brush-card').forEach((node) => {
+          node.classList.toggle('active', node.dataset.id === brush.id)
+        })
+        closeLibrary()
+      })
+      brushList.appendChild(card)
+    }
+  }
+
+  function openLibrary() {
+    library.classList.remove('hidden')
+    renderBrushList()
+  }
+
+  function closeLibrary() {
+    library.classList.add('hidden')
+  }
+
+  $('brushBtn').addEventListener('click', openLibrary)
+  $('libraryDone').addEventListener('click', closeLibrary)
+  $('library').addEventListener('click', (event) => {
+    if (event.target === library) closeLibrary()
+  })
+  brushSearch.addEventListener('input', renderBrushList)
+  document.querySelectorAll('#brushFilters button').forEach((button) => {
+    button.addEventListener('click', () => {
+      activeFamily = button.dataset.family
+      document.querySelectorAll('#brushFilters button').forEach((node) => {
+        node.classList.toggle('on', node === button)
+      })
+      renderBrushList()
+    })
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !library.classList.contains('hidden')) closeLibrary()
+  })
+
+  function loadBrushes() {
+    fetch(withToken('/brushes'))
+      .then((response) => {
+        if (!response.ok) throw new Error('HTTP ' + response.status)
+        return response.json()
+      })
+      .then((data) => {
+        brushes = Array.isArray(data.brushes) ? data.brushes : []
+        brushCount.textContent = brushes.length ? brushes.length + ' brushes' : ''
+        if (brushes.length && !brushById(style.brush)) {
+          style.brush = brushById('basic-pen') ? 'basic-pen' : brushes[0].id
+          persistStyle()
+        }
+        updateBrushButton()
+        if (!library.classList.contains('hidden')) renderBrushList()
+        else {
+          // Keep the list warm for the first open.
+          renderBrushList()
+        }
+      })
+      .catch(() => {})
+  }
+
+  /* ---------------- actions ---------------- */
 
   $('undo').addEventListener('click', () => {
     if (current || !strokes.length) return
@@ -595,6 +928,7 @@
 
   /* ---------------- boot ---------------- */
 
+  updateBrushButton()
   fetch(withToken('/meta'))
     .then((response) => response.json())
     .then((data) => { updateMeta(data); setConnected(true) })
@@ -608,10 +942,12 @@
     try {
       const data = JSON.parse(event.data)
       if (data.meta) updateMeta(data.meta)
+      if (data.type === 'brushes') loadBrushes()
     } catch { /* ignore malformed events */ }
   }
 
   refreshMetaText()
+  loadBrushes()
   fit()
 })()
 </script>
