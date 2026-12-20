@@ -183,6 +183,11 @@ const escapeHTML = (value: string) => value.replace(/[&<>"']/g, (char) => ({
 }[char]!))
 
 export function exportAnimationHTML(project: Project, options?: { fps?: number }) {
+  download(buildAnimationHTML(project, options), `${project.name}_animation.html`, 'text/html')
+}
+
+/** Builds the self-contained HTML animation without triggering a download. */
+export function buildAnimationHTML(project: Project, options?: { fps?: number }): string {
   const frames: string[] = []
   for (let f = 0; f < project.totalFrames; f++) {
     frames.push(renderProjectFrame(project, f).toDataURL('image/png'))
@@ -210,5 +215,5 @@ function loop(now){acc+=now-last;last=now;if(playing&&acc>=interval){acc=0;i=(i+
 cache[0]?.addEventListener('load',draw,{once:true});draw();requestAnimationFrame(loop);
 document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play'};
 </script></body></html>`
-  download(html, `${project.name}_animation.html`, 'text/html')
+  return html
 }

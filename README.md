@@ -1,13 +1,16 @@
-# Animate — Desktop App
+# Animate — Desktop Animation Studio
 
-A Windows desktop recreation of Adobe Animate's interface and animation workflow, built with React + Electron. It ships as a real app window — no browser chrome, no web server required.
+An open-source, Animate-inspired 2D animation app for **Windows, macOS and Linux**, built with React + Electron. It ships as a real desktop app window — no browser chrome, no web server required — and includes an optional local **MCP server** so AI agents can build and export animations with the same tools as the GUI.
 
-## Run the app
+## Download & run
 
-- **Portable (no install):** `release\Animate-Portable.exe`
-- **Installer:** `release\Animate Setup 1.0.0.exe`
+Grab the latest release from the [Releases page](https://github.com/Arch087146/animate-clone/releases):
 
-The installer creates Start Menu and Desktop shortcuts.
+- **Windows:** installer (`Animate Setup ….exe`) or portable `Animate-Portable.exe`
+- **macOS:** `.dmg` or `.zip` for both Intel (`x64`) and Apple Silicon (`arm64`)
+- **Linux:** `.AppImage`, `.deb` or `.rpm` (x64)
+
+The Windows installer creates Start Menu and Desktop shortcuts. The portable build needs no installation.
 
 ## Development
 
@@ -16,68 +19,112 @@ npm install
 node node_modules/electron/install.js   # needed if install scripts are blocked
 npm run start        # launch the desktop app from source
 npm run build        # typecheck + production bundle
-npm run dist         # rebuild and repackage into release/
+npm run dist         # rebuild and package for Windows
+npm run dist:all     # package all configured targets
 ```
 
-## What's included
+## Workspaces & skins
 
-### Workspace
-- Native app window with custom dark title bar and window controls
-- Animate-style menu bar, document tab, narrow tool rail, stage with rulers, properties panel, docked timeline
-- Dark theme by default (toggle in the title bar); layout and theme are remembered
-- **Home screen** with recent projects, six canvas presets, three project templates, a New Animation flow and a guides/tutorials library
-- **Simple Mode** — a beginner-friendly workspace with large tool buttons, brush chips, color swatches and a live “How to…” hint for the active tool
-- **Pro Mode** — the full Animate-like editing workspace
-- **Preferences** (`Ctrl+U`) for theme, interface mode, stage display, onion skinning and playback defaults
-- Window menu can show/hide the docked Timeline; workspace presets switch panels and mode
+- **Simple** — beginner-friendly studio with large tool buttons, brush chips, colour swatches and a live hint for the active tool. Has both **Paper** and **Normal** versions (`simpleNormal`).
+- **Pro** — the full Animate-style editing workspace with every panel, tool options bar, bone rigging and the docked timeline. Available in **Paper** and **Normal** skins.
+- **Tablet Studio** (formerly Flip) — a tablet-style layout with a stage, layer/frame rail and brush panel. Available in **Paper** and **Normal** skins.
+- **Paper / Normal switch** in every editor; the chosen workspace and skin follow you when switching. Normal mode stays neutral and never jumps to the Paper skin.
+- **Home screen** with recent projects, canvas presets, starter templates (`blank`, `bouncing`, `stickman`, `walkcycle`, `logo`, `sunrise`) and a guides library.
+- Custom window chrome and window controls, light/dark themes, remembered preferences, and a responsive top bar/timeline that stays usable on smaller laptop screens and high-DPI displays.
 
-### Drawing & tools
-- 20 tools: selection, subselection, lasso, pen, text, line, rectangle/oval, primitives, poly-star, pencil, brush, eraser, ink bottle, paint bucket, eyedropper, hand, zoom and **bone**
-- **181 CC0 brush presets** — 37 Krita painting presets plus 144 GIMP tip brushes — with 166 unique grayscale tip masks, plus two code-generated Basic Pen presets. Krita-style picker with categories, global search, synonyms such as “pen” and “basic”, and live previews, plus adjustable size, opacity, flow, spacing, scatter and smoothing. Exact repeats are deduplicated; attribution is in `NOTICE.md`.
-- Contextual tool options bar with full per-tool settings
-- Font family, size, bold/italic controls for text
-- Real eraser dragging, pen paths, lasso selection, eyedropper color picking
+## Drawing & tools
 
-### iPad drawing pad
-- **View → iPad Drawing Pad**, or the tablet button in Simple and Tablet Studio, starts a private pad server and shows a QR code
-- Scan the code in Safari on the same Wi-Fi; the pad is a full-screen canvas with brush library, colour, size and light/dark controls
-- **Light and dark modes** with a one-tap toggle (remembers your choice, follows the system setting on first open)
-- **Full brush library** — tap the brush name to pick from the built-in pens, all 37 Krita brushes and the CC0 tips, with rendered previews, search and family filters
-- **Apple Pencil pressure** changes line width while drawing, and **Pencil only** rejects fingers and palms so you can rest your hand on the screen
-- Strokes stream live onto the current layer and frame as real vector paths; pad undo removes the last stroke, and your brush, colour and size are remembered between sessions
-- The server binds to a private LAN address, rejects non-private peers and requires a fresh per-session token, so it is not reachable from the internet
+- 20 tools: selection, subselection, lasso, pen, text, line, rectangle/oval, primitives, poly-star, pencil, brush, eraser, ink bottle, paint bucket, eyedropper, hand, zoom and **bone**.
+- **183 brush presets** — 181 CC0 brushes (37 Krita painting presets + 144 GIMP tip brushes, 166 unique grayscale tip masks) plus two code-generated Basic Pen presets. Krita-style picker with categories, search, synonyms, live previews and adjustable size, opacity, flow, spacing, scatter and smoothing. Attribution is in `NOTICE.md`.
+- Contextual tool options bar, text font/size/bold/italic controls, real eraser dragging, pen paths, lasso selection and eyedropper colour picking.
 
-### Animation
-- Layers, frames, keyframes, blank keyframes, frame spans, labels, playback, FPS, looping
-- Onion skinning with adjustable range and opacity, including **keyframes-only** ghosting
-- Motion and shape tweens with easing, plus a Motion Presets panel with one-click easing styles
-- Properties, Library, Color, Swatches, Align, Info, Transform, Document, Publish, Motion Presets, Debug and About panels
-- Library search, real symbol creation/folders, double-click placement, shape search/filtering
-- Transform panel with relative scaling, rotation and working horizontal/vertical flips
-- Break Apart turns text, primitives and images into editable paths; Share copies project JSON to the clipboard
-- New/Open/Save (JSON), real image import to Stage or Library, undo/redo, keyboard shortcuts
+## iPad drawing pad
 
-### Publish & export
-- Animate-style **Publish Settings** dialog (`Ctrl+Shift+E` or the Export button)
-- Real video output through the bundled FFmpeg encoder: **MP4 (H.264), WebM (VP9), MKV, QuickTime MOV, AVI**
-- Animation image output: **Animated GIF, Animated PNG, PNG image sequence**, and **sprite sheet + JSON atlas**
-- Document output: self-contained animated **HTML** and editable project **JSON**
-- Quality, scale, frame rate, loop count and optional bone-overlay controls; live progress while encoding
-- Browser preview falls back to `MediaRecorder` when running outside Electron
+- Open **View → iPad Drawing Pad…** (or the tablet button in Simple / Tablet Studio) to start a private pad server and show a QR code.
+- Scan the code in Safari on the same Wi-Fi; the pad is a full-screen canvas with brush library, colour, size and theme controls.
+- **Apple Pencil pressure** changes line width, and **Pencil only** rejects fingers and palms so you can rest your hand on the screen.
+- Strokes stream live onto the current layer and frame as real vector paths; pad undo removes the last stroke, and brush, colour and size are remembered between sessions.
+- Works on Linux, Windows and macOS. The server binds to a private LAN address, requires a fresh per-session token, and rejects non-private peers, so it is not reachable from the internet.
 
-### Bone rigging (armature / IK)
-- Draw bones on the stage; drag from a bone's **tail joint** to chain connected children, or hold **Alt** to create a free (unconnected) bone
-- **Whole character** mode is on by default: drag any limb to move the entire rig, including legs and bound artwork
-- Switch to **Single part** or use **Select part** to pose one leg/arm; connected children still follow
-- Grab a bone's **head joint** to translate it, or its **body** to rotate it; connected children and bound artwork follow. **Shift** snaps rotation to 15° increments
-- Bones can also be posed with the Selection tool, just like Animate
-- **Speed** controls how far the playhead jumps when you add a pose; faster settings put fewer frames between poses
-- Animate-style Bone properties panel: name, length, angle, connected/locked state, rotation limits, X/Y translation limits, per-bone easing
-- Bind artwork to bones automatically (nearest-bone assignment) or attach the selected shape manually
-- Add pose keyframes from the tool bar, Properties panel, timeline, Insert/Timeline menus or `F6`; the playhead jumps forward based on Speed, and pose keyframes/armature layers get distinct visuals in the timeline
-- Rig poses interpolate between keyframes with per-bone easing
+## Animation & rigging
 
-### Keyboard shortcuts
+- Layers, frames, keyframes, blank keyframes, frame spans, labels, playback, FPS and looping.
+- Onion skinning with adjustable range/opacity, including **keyframes-only** ghosting.
+- Motion and shape tweens with easing, a Motion Presets panel, and **motion paths**.
+- **Bone rigging / IK:** draw and chain bones, whole-character or single-part posing, translate/rotate joints, Shift-snap rotation, rotation/translation limits, per-bone easing, automatic or manual shape binding, and `F6` pose keyframes with a configurable pose speed.
+- Properties, Library, Color, Swatches, Align, Info, Transform, Document, Publish, Motion Presets, Audio, Rotoscope, Debug and About panels.
+- Symbols and folders in the Library, Break Apart for text/primitives/images, image import to Stage or Library, stage backgrounds, audio tracks and rotoscope guides.
+
+## Publish & export
+
+- Animate-style **Publish Settings** dialog (`Ctrl+Shift+E` or the Export button).
+- Real video output through the bundled FFmpeg encoder: **MP4 (H.264), WebM (VP9), MKV, QuickTime MOV and AVI**.
+- Animation output: **Animated GIF, Animated APNG, PNG sequence**, and **sprite sheet + JSON atlas**.
+- Document output: self-contained animated **HTML** and editable project **JSON**.
+- Quality, scale, frame-rate, loop-count and optional bone-overlay controls, with live progress while encoding.
+- MCP/automation exports accept an explicit `outputPath` and run with no dialogs.
+
+## MCP server for AI agents
+
+Animate can be driven end-to-end by MCP clients such as Claude Desktop, Cursor or Codex. The stdio server forwards tool calls to the running desktop app over a token-authenticated loopback bridge.
+
+### Enable
+
+1. Open **Edit → Preferences… (`Ctrl+U`) → AI / MCP Server**. The server is **on by default**; the toggle can stop/restart it.
+2. Status shows the loopback URL and port (`http://127.0.0.1:47630`, incrementing up to `47649` if busy).
+3. Copy the ready-made **stdio config** with the **Copy config** button (or use **Copy discovery path** for debugging).
+
+The generated config looks like:
+
+```json
+{
+  "mcpServers": {
+    "animate": {
+      "command": "/path/to/Animate",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+On Windows `command` is the installed `Animate.exe`; on Linux AppImage builds it is the AppImage path. If a custom discovery path is in use, the config also includes `"env": { "ANIMATE_MCP_DISCOVERY_FILE": "…" }`. The same executable can be launched directly as the stdio server with `Animate --mcp` (or `ANIMATE_MCP_STDIO=1`).
+
+**The Animate desktop app must be running with the MCP server enabled** for tools to reach the editor. The stdio process exits cleanly when its client disconnects.
+
+### Discovery & environment
+
+- The app writes `~/.animate/mcp.json` (mode `0600` where supported) containing `url`, `host`, `port`, `token`, `pid`, `version` and `startedAt`.
+- `ANIMATE_MCP_DISCOVERY_FILE` overrides the discovery file location (both app and stdio server honour it).
+- `ANIMATE_MCP_PORT` sets the preferred bridge port.
+- The enable/disable setting is stored in `mcp-settings.json` inside the app's user-data folder.
+- The HTTP bridge only accepts loopback hosts/origins and requires `Authorization: Bearer <token>` (or `x-animate-token`); `/invoke` takes `{ "name": "...", "args": { ... } }`. `/health` is public. Request bodies are capped at 64 MB and long exports may run up to 10 minutes.
+
+### Tools (34)
+
+| Area | Tools |
+| --- | --- |
+| Project & state | `animate_get_state`, `animate_new_project`, `animate_open_project`, `animate_save_project`, `animate_update_project`, `animate_history`, `animate_dispatch`, `animate_set_view` |
+| Layers & keyframes | `animate_layer`, `animate_keyframe` |
+| Shapes & drawing | `animate_add_shape`, `animate_update_shape`, `animate_delete_shape`, `animate_duplicate_shape`, `animate_arrange_shape`, `animate_shape_clipboard`, `animate_transform_shape`, `animate_align_shapes`, `animate_draw_stroke`, `animate_brush_library`, `animate_erase`, `animate_pick_color`, `animate_break_apart` |
+| Motion, rigs, assets | `animate_motion_path`, `animate_bone`, `animate_library`, `animate_import_image`, `animate_set_background_image`, `animate_set_rotoscope`, `animate_set_audio_track` |
+| Styles & output | `animate_style_guide`, `animate_boil`, `animate_render_frame`, `animate_export` |
+
+- `animate_render_frame` returns an inline PNG/JPEG (plus metadata) and can save to `outputPath`; use it between steps to inspect your work.
+- `animate_export` supports `mp4`, `webm`, `mkv`, `mov`, `avi`, `gif`, `apng`, `pngseq`, `sheet`, `html` and `json`, writing directly to `outputPath` (relative paths resolve under Documents).
+- Frame numbers are 0-based, matching project JSON on disk.
+- File reads/writes for tools go through the app and are restricted to paths chosen by the caller; the bridge never exposes arbitrary shell execution.
+
+### Studio & handmade animation styles
+
+Call `animate_style_guide` before authoring to get palettes, brush ids, stroke widths, timing/easing advice, workflow steps and pitfalls. Two groups are available:
+
+- **Studio:** `flat-vector` (Flat Vector Studio), `motion-graphics` (Polished Motion Graphics), `cel-shaded` (Cel-Shaded Cartoon).
+- **Handmade:** `ink-wash` (Ink & Wash Storybook), `pencil-sketch` (Pencil Sketch / Animatic), `crayon-charcoal` (Crayon & Charcoal), `paper-cutout` (Paper Cutout / Collage), `rough-boil` (Rough Frame-by-Frame Line Boil).
+- `animate_draw_stroke` supports deterministic jitter (`seed`) for rough/overlapping passes; `animate_boil` duplicates a keyframe across frames and adds seeded per-frame line boil.
+- Two guided MCP prompts are included: `studio_animation` and `handmade_animation` (each takes a `brief` argument).
+
+## Keyboard shortcuts
+
 | Key | Action |
 | --- | --- |
 | `V` / `A` | Selection / Subselection |

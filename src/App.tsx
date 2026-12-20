@@ -13,6 +13,7 @@ import { Toolbar } from './components/Toolbar'
 import { Tutorials } from './components/Tutorials'
 import { exportAnimationHTML, exportJSON, openProjectFile } from './io'
 import { addPose } from './poseActions'
+import { installMcpBridge } from './mcp'
 import { uid } from './types'
 import { getActiveKeyframe } from './utils'
 import { useStore } from './store'
@@ -39,10 +40,20 @@ function StatusToast() {
 }
 
 export default function App() {
-  const { state, dispatch } = useStore()
+  const store = useStore()
+  const { state, dispatch } = store
 
   const stateRef = useRef(state)
   stateRef.current = state
+  const storeRef = useRef(store)
+  storeRef.current = store
+
+  // Expose the editor to local AI agents through the Electron MCP bridge.
+  useEffect(() => installMcpBridge({
+    getState: () => storeRef.current.getState(),
+    dispatch: (action) => storeRef.current.dispatch(action),
+    getHistory: () => storeRef.current.getHistory(),
+  }), [])
 
   // Keep the iPad pad's canvas in sync with the current document and frame.
   useEffect(() => {

@@ -120,6 +120,8 @@ export interface Shape {
     flowScale?: number
     spacingScale?: number
     scatterScale?: number
+    /** Optional deterministic seed for the procedural brush texture. */
+    seed?: string
   }
 }
 

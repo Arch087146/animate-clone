@@ -111,9 +111,21 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape) {
       if (!shape.points?.length) break
       if (shape.brush) {
         const brush = getBrush(shape.brush.id)
+        // Closed brush paths can carry a flat fill underneath the textured stroke.
+        if (shape.closed && shape.fill !== 'none' && shape.points.length > 2) {
+          ctx.save()
+          ctx.globalAlpha = shape.opacity
+          ctx.fillStyle = shape.fill
+          ctx.beginPath()
+          ctx.moveTo(shape.points[0].x, shape.points[0].y)
+          for (let i = 1; i < shape.points.length; i++) ctx.lineTo(shape.points[i].x, shape.points[i].y)
+          ctx.closePath()
+          ctx.fill()
+          ctx.restore()
+        }
         ctx.globalAlpha = 1
         renderBrushStroke(ctx, shape.points, brush, shape.stroke === 'none' ? shape.fill : shape.stroke, {
-          seed: shape.id,
+          seed: shape.brush.seed ?? shape.id,
           sizeScale: shape.brush.size / brush.params.size,
           opacityScale: shape.opacity * shape.brush.opacity,
           flowScale: shape.brush.flowScale,

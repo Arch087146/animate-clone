@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type Dispatch, type ReactNode } from 'react'
 import {
   createInitialProject,
   createKeyframe,
@@ -99,6 +99,7 @@ export type Action =
   | { type: 'SET_ROTOSCOPE'; value: RotoscopeState | null }
   | { type: 'SET_AUDIO_TRACK'; value: AudioTrackState | null }
   | { type: 'LOAD_PROJECT'; project: Project }
+  | { type: 'SET_PROJECT'; project: Project; selection?: Selection; currentFrame?: number; status?: string; markSaved?: boolean }
   | { type: 'NEW_PROJECT' }
   | { type: 'UNDO' }
   | { type: 'REDO' }
@@ -109,6 +110,13 @@ interface Store {
   future: Project[]
   historyLocked: boolean
   transformBase: Project | null
+}
+
+interface StoreValue {
+  state: AppState
+  dispatch: Dispatch<Action>
+  getState: () => AppState
+  getHistory: () => { past: number; future: number }
 }
 
 const initialState: AppState = {
@@ -1280,6 +1288,26 @@ function reducer(store: Store, action: Action): Store {
       }
     }
 
+    case 'SET_PROJECT': {
+      const next = mutate(store, () => action.project, action.status)
+      const max = Math.max(0, next.state.project.totalFrames - 1)
+      const currentFrame = action.currentFrame == null
+        ? Math.min(max, Math.max(0, next.state.currentFrame))
+        : Math.min(max, Math.max(0, Math.round(action.currentFrame)))
+      return {
+        ...next,
+        state: {
+          ...next.state,
+          project: action.project,
+          currentFrame,
+          selectedFrames: [],
+          selection: action.selection ?? next.state.selection,
+          statusMessage: action.status ?? 'Updated project',
+          dirty: action.markSaved ? false : true,
+        },
+      }
+    }
+
     case 'UNDO': {
       if (!store.past.length) return store
       const previous = store.past[store.past.length - 1]
@@ -1307,11 +1335,18 @@ function reducer(store: Store, action: Action): Store {
   }
 }
 
-const StoreContext = createContext<{ state: AppState; dispatch: Dispatch<Action> } | null>(null)
+const StoreContext = createContext<StoreValue | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [store, dispatch] = useReducer(reducer, { state: initialState, past: [], future: [], historyLocked: false, transformBase: null })
-  const value = useMemo(() => ({ state: store.state, dispatch }), [store.state])
+  const storeRef = useRef(store)
+  storeRef.current = store
+  const value = useMemo<StoreValue>(() => ({
+    state: store.state,
+    dispatch,
+    getState: () => storeRef.current.state,
+    getHistory: () => ({ past: storeRef.current.past.length, future: storeRef.current.future.length }),
+  }), [store.state])
   // Opt-in hook for automated UI tests (`localStorage.setItem('animate-debug','1')`).
   useEffect(() => {
     if (localStorage.getItem('animate-debug') === '1') {

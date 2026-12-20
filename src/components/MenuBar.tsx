@@ -234,6 +234,7 @@ export function MenuBar() {
       { label: 'Getting Started', action: () => dispatch({ type: 'SET_TUTORIALS_OPEN', open: true }) },
       { separator: true },
       { label: 'Animate Help', action: () => dispatch({ type: 'SET_TUTORIALS_OPEN', open: true }) },
+      { label: 'MCP Server for AI Agents...', action: () => dispatch({ type: 'SET_PREFERENCES_OPEN', open: true }) },
       { separator: true },
       { label: 'About Animate', action: () => dispatch({ type: 'SET_ACTIVE_PANEL', panel: 'about' }) },
     ],
@@ -282,6 +283,7 @@ export function MenuBar() {
           <div
             key={name}
             className={`menu-trigger ${open === name ? 'active' : ''}`}
+            data-menu={name}
             onClick={() => setOpen(open === name ? null : name)}
             onMouseEnter={() => open && setOpen(name)}
           >
@@ -305,9 +307,9 @@ export function MenuBar() {
           <select className="workspace-select" value={workspace} onChange={(e) => applyWorkspace(e.target.value)} title="Workspace">
             {['Animation', 'Designer', 'Developer', 'Traditional', 'Basic Functions', 'Debug', 'Essentials'].map((w) => <option key={w}>{w}</option>)}
           </select>
-          <button className="top-icon-btn" title="Tutorials & guides (Ctrl+Shift+G)" onClick={() => dispatch({ type: 'SET_TUTORIALS_OPEN', open: true })}><Icon name="book" size={15} /></button>
-          <button className="top-icon-btn" title={state.mode === 'simple' ? 'Switch to Pro Mode' : 'Switch to Simple Mode'} onClick={() => dispatch({ type: 'SET_MODE', mode: state.mode === 'simple' ? 'pro' : 'simple' })}><Icon name={state.mode === 'simple' ? 'pro' : 'beginner'} size={15} /></button>
-          <button className="top-icon-btn" title={state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}>
+          <button className="top-icon-btn" data-action="tutorials" title="Tutorials & guides (Ctrl+Shift+G)" onClick={() => dispatch({ type: 'SET_TUTORIALS_OPEN', open: true })}><Icon name="book" size={15} /></button>
+          <button className="top-icon-btn" data-action="mode" title={state.mode === 'simple' ? 'Switch to Pro Mode' : 'Switch to Simple Mode'} onClick={() => dispatch({ type: 'SET_MODE', mode: state.mode === 'simple' ? 'pro' : 'simple' })}><Icon name={state.mode === 'simple' ? 'pro' : 'beginner'} size={15} /></button>
+          <button className="top-icon-btn" data-action="theme" title={state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' })}>
             <Icon name={state.theme === 'dark' ? 'sun' : 'moon'} size={15} />
           </button>
           <WindowControls />

@@ -33,7 +33,7 @@ input, select { user-select: text; }
 
 /* ---------- Top bar: one compact row (menus, tabs, controls) ---------- */
 .app-top { position: relative; height: 29px; flex: 0 0 29px; background: #e8e8e8; border-bottom: 1px solid var(--border); }
-.menu-bar { height: 100%; display: flex; align-items: center; padding-left: 4px; -webkit-app-region: drag; }
+.menu-bar { height: 100%; display: flex; align-items: center; padding-left: 4px; min-width: 0; -webkit-app-region: drag; }
 .menu-trigger, .adobe-mark, .doc-tabs, .menu-tail, .win-controls { -webkit-app-region: no-drag; }
 .adobe-mark { width: 26px; height: 100%; display: grid; place-items: center; padding: 0; color: #e1251b; background: transparent; border: 0; border-right: 1px solid #d2d2d2; border-radius: 0; margin-right: 2px; cursor: pointer; }
 .adobe-mark:hover { background: #d2d2d2; }
@@ -55,8 +55,8 @@ input, select { user-select: text; }
 .has-sub > svg { margin-left: 8px; }
 
 /* Document tabs sit inline and shrink like browser tabs when space runs out */
-.doc-tabs { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 0 1 auto; height: 100%; margin-left: 6px; }
-.doc-tab { display: flex; align-items: center; gap: 5px; flex: 0 1 170px; min-width: 56px; max-width: 230px; height: 21px; padding: 0 6px; background: #f6f6f6; border: 1px solid var(--border); border-radius: 3px; }
+.doc-tabs { display: flex; align-items: center; gap: 2px; min-width: 132px; flex: 1 1 170px; max-width: 230px; height: 100%; margin-left: 6px; overflow: hidden; }
+.doc-tab { display: flex; align-items: center; gap: 5px; flex: 0 1 170px; min-width: 106px; max-width: 230px; height: 21px; padding: 0 6px; background: #f6f6f6; border: 1px solid var(--border); border-radius: 3px; }
 .doc-tab.active { background: #fafafa; }
 .doc-tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doc-tab svg { color: var(--accent); flex: 0 0 auto; }
@@ -1101,9 +1101,11 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .simple-stage-shell .stage-shadow { box-shadow: 0 0 0 1px #8d7a5c55 inset; }
 
 .simple-rail {
-  position: absolute; left: 24px; top: 76px; z-index: 12;
-  display: flex; flex-direction: column; gap: 9px;
+  position: absolute; left: 24px; top: 76px; bottom: 14px; z-index: 12;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 9px;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
 }
+.simple-rail::-webkit-scrollbar { display: none; }
 .simple-rail-btn {
   width: 42px; height: 42px; display: grid; place-items: center; padding: 0;
   border: 2px solid var(--sm-ink); border-radius: 52% 46% 55% 45% / 48% 54% 46% 52%;
@@ -1794,6 +1796,30 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .app-shell.dark .pref-segment button:hover { background: #41454d; }
 .app-shell.dark .pref-segment button.active { background: #1d3a63; border-color: #4c7dbe; color: #bcd9ff; }
 
+.mcp-status { font-size: 11px; color: #6b7280; }
+.mcp-status.running { color: #1f7a45; font-weight: 600; }
+.mcp-config-row { align-items: flex-start; }
+.mcp-config-box { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.mcp-config-box textarea {
+  width: 100%; resize: vertical; min-height: 88px; padding: 7px 8px; border: 1px solid #c3c8d2; border-radius: 4px;
+  background: #f7f8fa; color: #2e3542; font: 10px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.mcp-config-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.mcp-config-actions button {
+  height: 24px; padding: 0 10px; border: 1px solid #c7ccd6; border-radius: 3px; background: #fff; color: #3c4555;
+  font-size: 10px; font-weight: 600; cursor: pointer;
+}
+.mcp-config-actions button:hover { background: #f1f4f9; }
+.mcp-meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: #6b7280; }
+.mcp-help { font-size: 10px; line-height: 1.55; color: #6b7280; }
+.mcp-help code { padding: 1px 4px; border-radius: 3px; background: #eef0f4; color: #303747; font-size: 10px; }
+.app-shell.dark .mcp-status.running { color: #7fd6a0; }
+.app-shell.dark .mcp-config-box textarea { background: #1b1d21; border-color: #565b64; color: #dfe3ea; }
+.app-shell.dark .mcp-config-actions button { background: #2b2e35; border-color: #484d57; color: #d4d8e0; }
+.app-shell.dark .mcp-config-actions button:hover { background: #343840; }
+.app-shell.dark .mcp-meta, .app-shell.dark .mcp-help { color: #9aa1ad; }
+.app-shell.dark .mcp-help code { background: #34373d; color: #e4e7ec; }
+
 /* ================================================================== *
  * Panel polish: library selection, debug inspector, small buttons
  * ================================================================== */
@@ -2237,6 +2263,7 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 .flip-panel {
   width: 420px; flex: 0 0 420px; min-height: 0; display: flex; flex-direction: column;
   padding: 10px 12px 8px; background: #f7f6f9; border-left: 1px solid #e9e6ee;
+  overflow: hidden;
 }
 .flip-actions-row { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; }
 .flip-add-frame {
@@ -2270,8 +2297,9 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 }
 .flip-onion-note svg { color: #7fa9d3; }
 .flip-frame-list {
-  flex: 1; min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+  flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
   padding: 2px 2px 6px 0; scrollbar-width: thin; scrollbar-color: #d7d2de transparent;
+  overscroll-behavior: contain;
 }
 .flip-frame-list::-webkit-scrollbar { width: 6px; }
 .flip-frame-list::-webkit-scrollbar-thumb { background: #d7d2de; border-radius: 4px; }
@@ -3188,4 +3216,32 @@ html:has(.app-shell.dark) { background: #1c1c1c; }
 @media (max-width: 620px) {
   .pad-pair { flex-direction: column; align-items: center; }
   .pad-pair-info { width: 100%; }
+}
+
+/* ---------- Pro / Paper Pro top bar: stay usable on smaller laptop screens ---------- */
+@media (max-width: 1320px) {
+  .menu-trigger { padding: 0 6px; }
+  .workspace-select { display: none; }
+  .menu-tail { gap: 4px; padding-left: 4px; }
+  .timeline-toolbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+}
+@media (max-width: 1180px) {
+  .menu-trigger[data-menu="Commands"],
+  .menu-trigger[data-menu="Control"],
+  .menu-trigger[data-menu="Debug"] { display: none; }
+  .menu-tail .top-icon-btn[data-action="tutorials"],
+  .menu-tail .top-icon-btn[data-action="mode"] { display: none; }
+  .workspace-switch button { padding: 0 5px; }
+  .paper-skin-switch button { padding: 0 6px; }
+  .doc-tabs { max-width: 150px; }
+}
+@media (max-width: 1100px) {
+  .menu-trigger[data-menu="Timeline"] { display: none; }
+  .doc-tabs { max-width: 136px; }
+  .workspace-switch button { padding: 0 4px; font-size: 9px; }
+}
+@media (max-width: 900px) {
+  .doc-tabs { display: none; }
+  .menu-trigger[data-menu="Modify"],
+  .menu-trigger[data-menu="Insert"] { display: none; }
 }
