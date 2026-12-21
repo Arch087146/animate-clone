@@ -373,6 +373,19 @@ export function getRenderShapes(project: Project, frame: number): RenderShape[] 
             }
           }
         }
+        // Motion tweens interpolate the bounds (x/y) but leave absolute path
+        // points untouched. Carry the points along with the interpolated
+        // position so path/brush artwork actually travels during the tween.
+        if (!shapeTween && !shape.boneId && shape.points?.length) {
+          const dx = rendered.x - shape.x
+          const dy = rendered.y - shape.y
+          if (dx !== 0 || dy !== 0) {
+            rendered = {
+              ...rendered,
+              points: shape.points.map((point) => ({ ...point, x: point.x + dx, y: point.y + dy })),
+            }
+          }
+        }
       }
 
       const pose = shape.boneId ? bonePoses?.get(shape.boneId) : undefined
