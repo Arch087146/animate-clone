@@ -460,6 +460,7 @@ function reducer(store: Store, action: Action): Store {
         state: {
           ...state,
           project,
+          audioTrack: null,
           screen: 'editor',
           currentFrame: 0,
           selection: { layerId: project.layers[0]?.id ?? null, shapeId: null, boneId: null },
@@ -1231,7 +1232,14 @@ function reducer(store: Store, action: Action): Store {
       return { ...store, state: { ...state, rotoscope: action.value } }
 
     case 'SET_AUDIO_TRACK':
-      return { ...store, state: { ...state, audioTrack: action.value } }
+      return {
+        ...store,
+        state: {
+          ...state,
+          audioTrack: action.value,
+          project: { ...state.project, audioTrack: action.value },
+        },
+      }
 
     case 'SET_PROJECT_PROP':
       return withClampedFrame(mutate(store, (project) => {
@@ -1261,6 +1269,7 @@ function reducer(store: Store, action: Action): Store {
           ...state,
           screen: 'editor' as AppScreen,
           project,
+          audioTrack: project.audioTrack ?? null,
           currentFrame: 0,
           selection: { layerId: project.layers[0]?.id ?? null, shapeId: null },
           statusMessage: `Opened ${project.name}`,
@@ -1280,6 +1289,7 @@ function reducer(store: Store, action: Action): Store {
           ...state,
           screen: 'editor' as AppScreen,
           project,
+          audioTrack: null,
           currentFrame: 0,
           selection: { layerId: null, shapeId: null },
           statusMessage: 'New project',

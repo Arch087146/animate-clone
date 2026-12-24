@@ -30,7 +30,7 @@ npm run dist:all     # package all configured targets
 - **Tablet Studio** (formerly Flip) — a tablet-style layout with a stage, layer/frame rail and brush panel. Available in **Paper** and **Normal** skins.
 - **Paper / Normal switch** in every editor; the chosen workspace and skin follow you when switching. Normal mode stays neutral and never jumps to the Paper skin.
 - **Home screen** with recent projects, canvas presets, starter templates (`blank`, `bouncing`, `stickman`, `walkcycle`, `logo`, `sunrise`) and a guides library.
-- Custom window chrome and window controls, light/dark themes, remembered preferences, and a responsive top bar/timeline that stays usable on smaller laptop screens and high-DPI displays.
+- Custom window chrome and window controls, light/dark themes, remembered preferences, and a responsive layout that stays usable from 960×600 laptop windows up to high-DPI displays; the artboard auto-fits the stage when a project opens, the window shrinks, or you press `Ctrl+0`.
 
 ## Drawing & tools
 
@@ -61,7 +61,8 @@ npm run dist:all     # package all configured targets
 - Real video output through the bundled FFmpeg encoder: **MP4 (H.264), WebM (VP9), MKV, QuickTime MOV and AVI**.
 - Animation output: **Animated GIF, Animated APNG, PNG sequence**, and **sprite sheet + JSON atlas**.
 - Document output: self-contained animated **HTML** and editable project **JSON**.
-- Quality, scale, frame-rate, loop-count and optional bone-overlay controls, with live progress while encoding.
+- Quality, scale, frame-rate, loop-count and optional bone-overlay controls, with live progress while encoding. Long MCP-driven exports keep rendering in the background (no rAF throttling) and the bridge/renderer timeouts allow up to 30 minutes.
+- Video exports mix the project **audio track** (volume, mute and start frame respected) into MP4/MKV/MOV as 48 kHz AAC or WebM as Opus, with project-length padding; `quality >= 90` switches to slower film-quality presets.
 - MCP/automation exports accept an explicit `outputPath` and run with no dialogs.
 
 ## MCP server for AI agents
@@ -97,7 +98,7 @@ On Windows `command` is the installed `Animate.exe`; on Linux AppImage builds it
 - `ANIMATE_MCP_DISCOVERY_FILE` overrides the discovery file location (both app and stdio server honour it).
 - `ANIMATE_MCP_PORT` sets the preferred bridge port.
 - The enable/disable setting is stored in `mcp-settings.json` inside the app's user-data folder.
-- The HTTP bridge only accepts loopback hosts/origins and requires `Authorization: Bearer <token>` (or `x-animate-token`); `/invoke` takes `{ "name": "...", "args": { ... } }`. `/health` is public. Request bodies are capped at 64 MB and long exports may run up to 10 minutes.
+- The HTTP bridge only accepts loopback hosts/origins and requires `Authorization: Bearer <token>` (or `x-animate-token`); `/invoke` takes `{ "name": "...", "args": { ... } }`. `/health` is public. Request bodies are capped at 64 MB and long exports may run up to 30 minutes.
 
 ### Tools (34)
 
@@ -110,7 +111,10 @@ On Windows `command` is the installed `Animate.exe`; on Linux AppImage builds it
 | Styles & output | `animate_style_guide`, `animate_boil`, `animate_render_frame`, `animate_export` |
 
 - `animate_render_frame` returns an inline PNG/JPEG (plus metadata) and can save to `outputPath`; use it between steps to inspect your work.
-- `animate_export` supports `mp4`, `webm`, `mkv`, `mov`, `avi`, `gif`, `apng`, `pngseq`, `sheet`, `html` and `json`, writing directly to `outputPath` (relative paths resolve under Documents).
+- `animate_export` supports `mp4`, `webm`, `mkv`, `mov`, `avi`, `gif`, `apng`, `pngseq`, `sheet`, `html` and `json`, writing directly to `outputPath` (relative paths resolve under Documents). Video exports mix in the project audio track unless `audio: false`; `quality` values `>= 90` use slower film-quality x264/VP9 presets.
+- **Paint & compositing:** fills and strokes accept CSS-like gradients — `linear-gradient(135deg, #0b1026 0%, #4cc9f0 100%)` and `radial-gradient(circle at 50% 45%, 70%, #ffffff 0%, rgba(255,255,255,0) 100%)`. Shapes also support `shadowColor/shadowBlur/shadowOffsetX/shadowOffsetY` (glows), `blendMode` (`screen`, `overlay`, `multiply`, `soft-light`, `color-dodge`, ...) and `filter` (`blur(12px) brightness(1.1)`). Motion tweens interpolate position, rotation, opacity, width/height, `fontSize`, `letterSpacing`, `shadowBlur` and `strokeWidth`.
+- **Typography:** `animate_add_shape` text accepts `fontWeight` (100–900), `letterSpacing`, `lineHeight` and `textAlign` (`left`, `center`, `right`). Animate bundles the OFL fonts **Cormorant Garamond** (variable roman + italic) and **Montserrat** (variable) alongside the existing system/DejaVu fonts.
+- **Audio:** `animate_set_audio_track` attaches a clip by `path`/`dataUrl` (with `volume`, `muted`, `startFrame`); the audio bed is saved inside the project JSON and restored on reopen. Video exports mix it into MP4/MKV/MOV (AAC 192 kbps) or WebM (Opus 160 kbps) at 48 kHz.
 - Frame numbers are 0-based, matching project JSON on disk.
 - File reads/writes for tools go through the app and are restricted to paths chosen by the caller; the bridge never exposes arbitrary shell execution.
 
@@ -141,6 +145,7 @@ Call `animate_style_guide` before authoring to get palettes, brush ids, stroke w
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | Copy / cut / paste shape |
 | `Ctrl+D` | Duplicate shape |
 | `Ctrl+B` | Break apart selection |
+| `Ctrl+0` | Fit the artboard in the window |
 | `Ctrl+U` | Preferences |
 | `Ctrl+Shift+E` | Publish Settings / video export |
 | `Ctrl+Shift+M` | Toggle Simple / Pro mode |

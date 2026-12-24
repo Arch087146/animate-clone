@@ -117,17 +117,21 @@ const TOOLS = [
     bones: A('Optional replacement bones after insert.', { type: 'object' }),
   }),
 
-  tool('animate_add_shape', 'Add a shape or text to a layer keyframe. Types: rectangle, oval, line, text, path, polyStar, rectPrimitive, ovalPrimitive, image. Props override any Shape field. Points are absolute stage coordinates; for path/line bounds are derived when omitted.', {
+  tool('animate_add_shape', 'Add a shape or text to a layer keyframe. Types: rectangle, oval, line, text, path, polyStar, rectPrimitive, ovalPrimitive, image. Props override any Shape field. Points are absolute stage coordinates; for path/line bounds are derived when omitted. Fills/strokes accept gradients: "linear-gradient(135deg, #0b1026 0%, #4cc9f0 100%)" or "radial-gradient(circle at 50% 45%, 70%, #ffffff 0%, rgba(255,255,255,0) 100%)". Shapes also support shadowColor/shadowBlur/shadowOffsetX/shadowOffsetY, blendMode (screen, overlay, multiply, soft-light...), filter ("blur(12px) brightness(1.1)"). Text supports fontWeight, letterSpacing, lineHeight, textAlign.', {
     type: S('Shape type', { enum: ['rectangle', 'oval', 'line', 'text', 'path', 'polyStar', 'rectPrimitive', 'ovalPrimitive', 'image'] }),
     name: S('Shape name.'),
     x: N('Left / x position.'), y: N('Top / y position.'),
     width: N('Width.'), height: N('Height.'),
     rotation: N('Rotation in degrees around shape center.'),
-    fill: color('Fill'), stroke: color('Stroke'), strokeWidth: N('Stroke width.'), opacity: N('0..1 opacity.'),
+    fill: S('Fill color, or a linear-gradient(...) / radial-gradient(...) string.'), stroke: S('Stroke color or gradient string.'), strokeWidth: N('Stroke width.'), opacity: N('0..1 opacity.'),
     visible: B('Visible'), locked: B('Locked'),
     points: A('Path/line points.', point),
     closed: B('Close path.'),
-    text: S('Text content.'), fontSize: N('Font size.'), fontFamily: S('Font family.'), fontBold: B('Bold.'), fontItalic: B('Italic.'),
+    text: S('Text content (use \\n for multiple lines).'), fontSize: N('Font size.'), fontFamily: S('Font family.'), fontBold: B('Bold.'), fontItalic: B('Italic.'),
+    fontWeight: N('Numeric font weight 100..900.'), letterSpacing: N('Extra letter spacing in px.'), lineHeight: N('Line height in px.'), textAlign: S('Text anchor: left, center, right.', { enum: ['left', 'center', 'right'] }),
+    shadowColor: S('Glow/drop-shadow color (CSS color).'), shadowBlur: N('Shadow blur radius (0 = off).'), shadowOffsetX: N('Shadow X offset.'), shadowOffsetY: N('Shadow Y offset.'),
+    blendMode: S('Composite operation: normal, screen, overlay, multiply, soft-light, color-dodge, lighten, lighter, luminosity, ...'),
+    filter: S('Canvas filter string, e.g. "blur(12px) brightness(1.15)".'),
     cornerRadius: N('Corner radius for rectPrimitive.'),
     innerRadius: N('Inner radius for polyStar.'), sides: I('Star sides.'),
     brush: O('Brush settings for path strokes: {id,size,opacity,flowScale,spacingScale,scatterScale}.', {}),
@@ -289,14 +293,15 @@ const TOOLS = [
     outputPath: S('Optional file path to write the image to.'),
   }),
 
-  tool('animate_export', 'Export the project non-interactively to outputPath (no dialogs). Formats: mp4, webm, mkv, mov, avi, gif, apng (FFmpeg via desktop app), pngseq (outputPath is a folder), sheet (PNG sprite sheet + JSON atlas), html (self-contained animation), json (project). Returns saved path(s).', {
+  tool('animate_export', 'Export the project non-interactively to outputPath (no dialogs). Formats: mp4, webm, mkv, mov, avi, gif, apng (FFmpeg via desktop app), pngseq (outputPath is a folder), sheet (PNG sprite sheet + JSON atlas), html (self-contained animation), json (project). Video exports (mp4, webm, mkv, mov) mix in the project audio track when present unless audio=false. Returns saved path(s).', {
     format: S('Output format', { enum: ['mp4', 'webm', 'mkv', 'mov', 'avi', 'gif', 'apng', 'pngseq', 'sheet', 'html', 'json'] }),
     outputPath: S('Destination file path, or a folder path for pngseq (required).'),
     fps: N('Output fps (default project fps).'),
-    quality: N('Video/image quality 0..100 (default 85).'),
+    quality: N('Video/image quality 0..100 (default 85; values >= 90 use slower/high-quality encoding).'),
     scale: N('Output scale multiplier (default 1).'),
     loop: I('Loop count 0 = forever (GIF/APNG).'),
     includeBones: B('Include bone overlay in export (default false).'),
+    audio: B('Mix the project audio track into mp4/webm/mkv/mov exports (default true).'),
   }),
 
   tool('animate_style_guide', 'Get concrete recipes, palettes, brush ids, easing and workflow steps for high-quality styles. Call before authoring to match a requested look. Styles: studio (clean flat vector, polished motion graphics, cel-shaded, luxury brand), handmade (ink & wash, pencil sketch, crayon/charcoal, watercolor storybook, paper cutout, rough frame-by-frame line boil), or all.', {

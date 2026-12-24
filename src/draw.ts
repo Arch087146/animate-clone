@@ -4,7 +4,151 @@ import type { BackgroundImageState, Bone, Point, Shape } from './types'
 const imageCache = new Map<string, HTMLImageElement>()
 const pendingImages = new Set<string>()
 
-/** Preload an image so imported artwork paints on the very first frame. */
+/** Splits a string by commas that are not inside parentheses. */
+function splitTopLevel(input: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i]
+    if (ch === '(') depth++
+    else if (ch === ')') depth = Math.max(0, depth - 1)
+    else if (ch === ',' && depth === 0) {
+      parts.push(input.slice(start, i).trim())
+      start = i + 1
+    }
+  }
+  parts.push(input.slice(start).trim())
+  return parts.filter((part) => part.length > 0)
+}
+
+function parseStop(raw: string, index: number, count: number): [number, string] | null {
+  const text = raw.trim()
+  if (!text) return null
+  // Color, optionally followed by a percentage (or 0..1 fraction) offset.
+  const match = text.match(/^(.*?)(?:\s+(-?\d*\.?\d+)(%?))?$/)
+  if (!match) return null
+  const color = match[1].trim()
+  let offset = count <= 1 ? 0 : index / (count - 1)
+  if (match[2] !== undefined) {
+    const value = Number(match[2])
+    offset = match[3] === '%' ? value / 100 : value
+  }
+  return [Math.max(0, Math.min(1, offset)), color]
+}
+
+function parseGradient(ctx: CanvasRenderingContext2D, paint: string, x: number, y: number, width: number, height: number): CanvasGradient | null {
+  const value = paint.trim()
+  if (!value.startsWith('linear-gradient(') && !value.startsWith('radial-gradient(')) return null
+  if (!value.endsWith(')')) return null
+  const body = value.slice(value.indexOf('(') + 1, -1)
+  const parts = splitTopLevel(body)
+  if (parts.length < 2) return null
+  const w = Math.max(1, width)
+  const h = Math.max(1, height)
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const stops: [number, string][] = []
+  let gradient: CanvasGradient | null = null
+
+  if (value.startsWith('linear-gradient(')) {
+    const head = parts[0]
+    let angle = 180 // CSS default: to bottom
+    const degMatch = head.match(/^(-?\d*\.?\d+)deg$/)
+    if (degMatch) {
+      angle = Number(degMatch[1])
+      parts.shift()
+    } else if (/^to\s+/i.test(head)) {
+      const dir = head.toLowerCase()
+      if (dir.includes('right')) angle = 90
+      else if (dir.includes('left')) angle = 270
+      else if (dir.includes('top')) angle = 0
+      else angle = 180
+      if (dir.includes('bottom') && dir.includes('right')) angle = 135
+      else if (dir.includes('bottom') && dir.includes('left')) angle = 225
+      else if (dir.includes('top') && dir.includes('right')) angle = 45
+      else if (dir.includes('top') && dir.includes('left')) angle = 315
+      parts.shift()
+    }
+    const rad = ((angle - 90) * Math.PI) / 180
+    const dx = Math.cos(rad)
+    const dy = Math.sin(rad)
+    // Match CSS gradient-line length for this box so every box corner is covered.
+    const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2
+    gradient = ctx.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half)
+    for (let i = 0; i < parts.length; i++) {
+      const stop = parseStop(parts[i], i, parts.length)
+      if (stop) stops.push(stop)
+    }
+  } else {
+    // radial-gradient(circle at 50% 45%, 70%, <stops...>)
+    let head = parts.shift() ?? ''
+    let radius = 0.7 * Math.max(w, h)
+    const posMatch = head.match(/(-?\d*\.?\d+)%\s+(-?\d*\.?\d+)%/)
+    let rx = 0.5
+    let ry = 0.5
+    if (posMatch) {
+      rx = Number(posMatch[1]) / 100
+      ry = Number(posMatch[2]) / 100
+    }
+    if (parts.length && /^-?\d*\.?\d+%$/.test(parts[0].trim())) {
+      radius = (Number(parts.shift()!.trim().replace('%', '')) / 100) * Math.max(w, h)
+    } else if (head.match(/(-?\d+\.?\d*)px/)) {
+      radius = Number(head.match(/(-?\d+\.?\d*)px/)![1])
+    }
+    radius = Math.max(0.5, radius)
+    gradient = ctx.createRadialGradient(x + rx * w, y + ry * h, 0, x + rx * w, y + ry * h, radius)
+    for (let i = 0; i < parts.length; i++) {
+      const stop = parseStop(parts[i], i, parts.length)
+      if (stop) stops.push(stop)
+    }
+  }
+  if (!gradient || !stops.length) return null
+  for (const [offset, color] of stops) {
+    try { gradient.addColorStop(offset, color) } catch { /* skip invalid stop color */ }
+  }
+  return gradient
+}
+
+/** Resolves a CSS color or a linear/radial gradient string into a canvas paint. */
+export function resolvePaint(
+  ctx: CanvasRenderingContext2D,
+  paint: string | undefined,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): string | CanvasGradient {
+  if (!paint || paint === 'none') return 'rgba(0,0,0,0)'
+  const trimmed = paint.trim()
+  if (trimmed.startsWith('linear-gradient(') || trimmed.startsWith('radial-gradient(')) {
+    return parseGradient(ctx, trimmed, x, y, Math.max(1, width), Math.max(1, height)) ?? 'rgba(0,0,0,0)'
+  }
+  return paint
+}
+
+function shapePaintBounds(shape: Shape) {
+  if (shape.type === 'line' && shape.points?.length === 2) {
+    const [a, b] = shape.points
+    const stroke = Math.max(1, shape.strokeWidth)
+    return {
+      x: Math.min(a.x, b.x) - stroke,
+      y: Math.min(a.y, b.y) - stroke,
+      width: Math.abs(b.x - a.x) + stroke * 2,
+      height: Math.abs(b.y - a.y) + stroke * 2,
+    }
+  }
+  if (shape.type === 'path' && shape.points?.length) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    for (const p of shape.points) {
+      minX = Math.min(minX, p.x); minY = Math.min(minY, p.y)
+      maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y)
+    }
+    return { x: minX, y: minY, width: Math.max(1, maxX - minX), height: Math.max(1, maxY - minY) }
+  }
+  return { x: shape.x, y: shape.y, width: Math.max(1, shape.width), height: Math.max(1, shape.height) }
+}
+
 export function preloadImage(src: string): Promise<HTMLImageElement> {
   const cached = imageCache.get(src)
   if (cached?.complete) return Promise.resolve(cached)
@@ -45,6 +189,14 @@ export function drawBackgroundPicture(
 export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape) {
   ctx.save()
   ctx.globalAlpha = shape.opacity
+  if (shape.blendMode) ctx.globalCompositeOperation = shape.blendMode as GlobalCompositeOperation
+  if (shape.filter) ctx.filter = shape.filter
+  if (shape.shadowColor && ((shape.shadowBlur ?? 0) > 0 || (shape.shadowOffsetX ?? 0) !== 0 || (shape.shadowOffsetY ?? 0) !== 0)) {
+    ctx.shadowColor = shape.shadowColor
+    ctx.shadowBlur = Math.max(0, shape.shadowBlur ?? 0)
+    ctx.shadowOffsetX = shape.shadowOffsetX ?? 0
+    ctx.shadowOffsetY = shape.shadowOffsetY ?? 0
+  }
   const cx = shape.x + shape.width / 2
   const cy = shape.y + shape.height / 2
   const fx = shape.flipX ? -1 : 1
@@ -55,8 +207,12 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape) {
     if (fx < 0 || fy < 0) ctx.scale(fx, fy)
     ctx.translate(-cx, -cy)
   }
-  ctx.fillStyle = shape.fill === 'none' ? 'rgba(0,0,0,0)' : shape.fill
-  ctx.strokeStyle = shape.stroke === 'none' ? 'rgba(0,0,0,0)' : shape.stroke
+  const paintBounds = shapePaintBounds(shape)
+  ctx.fillStyle = resolvePaint(ctx, shape.fill, paintBounds.x, paintBounds.y, paintBounds.width, paintBounds.height)
+  const strokeContext = shape.type === 'text'
+    ? { x: shape.x, y: shape.y, w: Math.max(1, shape.width), h: Math.max(1, shape.height) }
+    : { x: paintBounds.x, y: paintBounds.y, w: paintBounds.width, h: paintBounds.height }
+  ctx.strokeStyle = resolvePaint(ctx, shape.stroke, strokeContext.x, strokeContext.y, strokeContext.w, strokeContext.h)
   ctx.lineWidth = shape.strokeWidth
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
@@ -115,7 +271,7 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape) {
         if (shape.closed && shape.fill !== 'none' && shape.points.length > 2) {
           ctx.save()
           ctx.globalAlpha = shape.opacity
-          ctx.fillStyle = shape.fill
+          ctx.fillStyle = resolvePaint(ctx, shape.fill, paintBounds.x, paintBounds.y, paintBounds.width, paintBounds.height)
           ctx.beginPath()
           ctx.moveTo(shape.points[0].x, shape.points[0].y)
           for (let i = 1; i < shape.points.length; i++) ctx.lineTo(shape.points[i].x, shape.points[i].y)
@@ -163,13 +319,21 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape) {
     }
     case 'text': {
       const size = shape.fontSize ?? 28
-      ctx.font = `${shape.fontItalic ? 'italic ' : ''}${shape.fontBold === false ? 400 : 600} ${size}px ${shape.fontFamily ?? 'Arial'}, sans-serif`
+      const weight = shape.fontWeight ?? (shape.fontBold === false ? 400 : 600)
+      const family = shape.fontFamily ?? 'Arial'
+      ctx.font = `${shape.fontItalic ? 'italic ' : ''}${weight} ${size}px "${family}", "DejaVu Sans", sans-serif`
+      const anyCtx = ctx as CanvasRenderingContext2D & { letterSpacing?: string }
+      if ('letterSpacing' in anyCtx) anyCtx.letterSpacing = `${shape.letterSpacing ?? 0}px`
       ctx.textBaseline = 'top'
-      ctx.fillStyle = shape.fill
-      ctx.fillText(shape.text ?? 'Text', shape.x, shape.y)
-      if (shape.strokeWidth > 0) {
-        ctx.strokeStyle = shape.stroke
-        ctx.strokeText(shape.text ?? 'Text', shape.x, shape.y)
+      ctx.textAlign = shape.textAlign ?? 'left'
+      ctx.fillStyle = resolvePaint(ctx, shape.fill, shape.x, shape.y, Math.max(1, shape.width), Math.max(1, shape.height))
+      ctx.strokeStyle = resolvePaint(ctx, shape.stroke, shape.x, shape.y, Math.max(1, shape.width), Math.max(1, shape.height))
+      const lines = String(shape.text ?? 'Text').split('\n')
+      const lineHeight = shape.lineHeight ?? Math.round(size * 1.12)
+      for (let i = 0; i < lines.length; i++) {
+        const ty = shape.y + i * lineHeight
+        ctx.fillText(lines[i], shape.x, ty)
+        if (shape.strokeWidth > 0) ctx.strokeText(lines[i], shape.x, ty)
       }
       break
     }

@@ -60,10 +60,15 @@ function makeCanvas(project: Project, options: ExportOptions) {
   return canvas
 }
 
-async function canvasPNG(canvas: HTMLCanvasElement): Promise<ArrayBuffer> {
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+async function canvasFrame(canvas: HTMLCanvasElement, mime: string, quality?: number): Promise<ArrayBuffer> {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality))
   if (!blob) throw new Error('Could not encode a frame')
   return blob.arrayBuffer()
+}
+
+/** Lossy intermediates are ~10x faster to encode; the final H.264/VP9 pass is lossy anyway. */
+export function videoFrameFormat(format: VideoFormat): 'png' | 'jpeg' {
+  return ['mp4', 'mkv', 'mov', 'webm', 'avi'].includes(format) ? 'jpeg' : 'png'
 }
 
 /** Renders every timeline frame to a PNG buffer for the encoder. */
@@ -73,13 +78,15 @@ export async function captureFrames(
   onProgress: (fraction: number, label: string) => void,
 ): Promise<ArrayBuffer[]> {
   const canvas = makeCanvas(project, options)
+  const frameFormat = videoFrameFormat(options.format)
   const frames: ArrayBuffer[] = []
   for (let f = 0; f < project.totalFrames; f++) {
     paintFrame(canvas, project, f, options)
-    frames.push(await canvasPNG(canvas))
+    frames.push(await canvasFrame(canvas, frameFormat === 'jpeg' ? 'image/jpeg' : 'image/png', frameFormat === 'jpeg' ? 0.95 : undefined))
     onProgress((f + 1) / project.totalFrames, `Rendering frame ${f + 1} of ${project.totalFrames}`)
-    // Yield so the progress UI can paint between frames.
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    // Yield with a macrotask rather than rAF: exports driven over MCP must keep
+    // progressing even when the window is hidden, minimized or unfocused.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0))
   }
   return frames
 }
@@ -225,6 +232,9 @@ export async function exportProject(
     onProgress(0.02, 'Rendering frames...')
     const frames = await captureFrames(project, options, (p, label) => onProgress(p * 0.6, label))
     onProgress(0.65, 'Encoding video...')
+    const audioState = project.audioTrack
+    const includeAudio = Boolean(audioState?.src) && !audioState?.muted
+      && ['mp4', 'webm', 'mkv', 'mov'].includes(options.format)
     const result = await api.exportVideo({
       name: project.name,
       format: options.format,
@@ -234,7 +244,13 @@ export async function exportProject(
       quality: options.quality,
       scale: options.scale,
       loop: options.loop,
+      frameFormat: videoFrameFormat(options.format),
       frames,
+      ...(includeAudio && audioState ? {
+        audioSrc: audioState.src,
+        audioVolume: audioState.volume ?? 1,
+        audioDelaySeconds: (audioState.startFrame ?? 0) / Math.max(1, project.fps),
+      } : {}),
     })
     if (result.cancelled) {
       onProgress(1, 'Export cancelled')

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fitStage } from '../stageFit'
 import { Icon } from '../Icon'
 import { WindowControls } from './WindowControls'
 import { SkinSwitch } from './SkinSwitch'
@@ -155,7 +156,7 @@ export function MenuBar() {
       { separator: true },
       { label: 'Zoom In', shortcut: 'Ctrl++', action: () => dispatch({ type: 'SET_ZOOM', zoom: state.zoom * 1.25 }) },
       { label: 'Zoom Out', shortcut: 'Ctrl+-', action: () => dispatch({ type: 'SET_ZOOM', zoom: state.zoom / 1.25 }) },
-      { label: 'Fit in Window', action: () => dispatch({ type: 'SET_ZOOM', zoom: 0.75 }) },
+      { label: 'Fit in Window', shortcut: 'Ctrl+0', action: () => fitStage(dispatch, state.project, state.mode) },
       { separator: true },
       { label: 'Onion Skin', checked: state.onionSkin, action: () => dispatch({ type: 'TOGGLE', key: 'onionSkin' }) },
       { label: 'Onion Keyframes Only', checked: state.onionKeyframesOnly, action: () => dispatch({ type: 'TOGGLE', key: 'onionKeyframesOnly' }) },

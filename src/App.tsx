@@ -17,6 +17,7 @@ import { installMcpBridge } from './mcp'
 import { uid } from './types'
 import { getActiveKeyframe } from './utils'
 import { useStore } from './store'
+import { fitStage } from './stageFit'
 import type { ToolId } from './types'
 
 const toolKeys: Record<string, ToolId> = {
@@ -115,6 +116,7 @@ export default function App() {
       if (mod && e.shiftKey && key === 'e') { e.preventDefault(); dispatch({ type: 'SET_PUBLISH_OPEN', open: true }); return }
       if (mod && key === 'u') { e.preventDefault(); dispatch({ type: 'SET_PREFERENCES_OPEN', open: true }); return }
       if (mod && key === 'enter') { e.preventDefault(); exportAnimationHTML(state.project); return }
+      if (mod && (key === '0' || e.code === 'Digit0' || e.code === 'Numpad0')) { e.preventDefault(); fitStage(dispatch, state.project, state.mode); return }
       if (mod && key === 'c' && state.selection.shapeId && state.selection.layerId) {
         e.preventDefault(); dispatch({ type: 'COPY_SHAPE', layerId: state.selection.layerId, shapeId: state.selection.shapeId }); return
       }

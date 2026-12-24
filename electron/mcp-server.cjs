@@ -54,7 +54,7 @@ function postInvoke(name, args) {
         'Content-Length': Buffer.byteLength(body),
         Authorization: `Bearer ${info.token}`,
       },
-      timeout: 15 * 60 * 1000,
+      timeout: 30 * 60 * 1000,
     }, (res) => {
       const chunks = []
       res.on('data', (chunk) => chunks.push(chunk))

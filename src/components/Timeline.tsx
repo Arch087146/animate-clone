@@ -9,6 +9,12 @@ const LABEL_W = 174
 const HEADER_H = 31
 const ROW_HEIGHTS = [18, 24, 30]
 
+/** Timeline starts shorter on small screens so the stage keeps most of the window. */
+function defaultTimelineHeight() {
+  const h = typeof window === 'undefined' ? 980 : window.innerHeight
+  return Math.round(Math.max(150, Math.min(232, h * 0.27)))
+}
+
 export function Timeline() {
   const { state, dispatch } = useStore()
   const { project, currentFrame, playing, toolSettings } = state
@@ -17,7 +23,8 @@ export function Timeline() {
   const [collapsed, setCollapsed] = useState(false)
   const [customMenu, setCustomMenu] = useState(false)
   const [rowHeight, setRowHeight] = useState(24)
-  const [timelineHeight, setTimelineHeight] = useState(232)
+  const [timelineHeight, setTimelineHeight] = useState(defaultTimelineHeight)
+  const timelineResized = useRef(false)
   const [visibleTools, setVisibleTools] = useState({
     frame: true, fps: true, onion: true, grid: true, snap: true, bones: true, zoom: true,
     pose: true, labels: true, tweens: true,
@@ -25,6 +32,12 @@ export function Timeline() {
   const gridRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const layerListRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onResize = () => { if (!timelineResized.current) setTimelineHeight(defaultTimelineHeight()) }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   const centerFrame = () => {
     const scroller = scrollRef.current
@@ -38,6 +51,7 @@ export function Timeline() {
     if (!center) return
     const bottom = center.getBoundingClientRect().bottom
     const move = (ev: PointerEvent) => {
+      timelineResized.current = true
       setTimelineHeight(Math.max(150, Math.min(480, Math.round(bottom - ev.clientY))))
     }
     const up = () => {

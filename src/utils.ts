@@ -62,6 +62,9 @@ function interpolateShape(a: Shape, b: Shape | undefined, t: number, shapeTween:
     base.fill = lerpColor(a.fill, b.fill, t)
     base.stroke = lerpColor(a.stroke, b.stroke, t)
     base.strokeWidth = lerp(a.strokeWidth, b.strokeWidth, t)
+    if (a.fontSize !== undefined && b.fontSize !== undefined) base.fontSize = lerp(a.fontSize, b.fontSize, t)
+    if (a.letterSpacing !== undefined && b.letterSpacing !== undefined) base.letterSpacing = lerp(a.letterSpacing, b.letterSpacing, t)
+    if (a.shadowBlur !== undefined && b.shadowBlur !== undefined) base.shadowBlur = lerp(a.shadowBlur, b.shadowBlur, t)
     if (a.points && b.points && a.points.length === b.points.length) {
       base.points = a.points.map((p, i) => ({
         x: lerp(p.x, b.points![i].x, t),
@@ -70,6 +73,20 @@ function interpolateShape(a: Shape, b: Shape | undefined, t: number, shapeTween:
           ? {}
           : { pressure: lerp(p.pressure ?? 1, b.points![i].pressure ?? 1, t) }),
       }))
+    }
+  } else {
+    // Motion tweens also animate scale-like properties for shapes without
+    // editable point geometry (images, primitives, text, symbols) plus
+    // typography tracking/glow, matching Flash-style motion tweening.
+    if (!a.points?.length) {
+      base.width = lerp(a.width, b.width, t)
+      base.height = lerp(a.height, b.height, t)
+    }
+    if (a.fontSize !== undefined && b.fontSize !== undefined) base.fontSize = lerp(a.fontSize, b.fontSize, t)
+    if (a.letterSpacing !== undefined && b.letterSpacing !== undefined) base.letterSpacing = lerp(a.letterSpacing, b.letterSpacing, t)
+    if (a.shadowBlur !== undefined && b.shadowBlur !== undefined) base.shadowBlur = lerp(a.shadowBlur, b.shadowBlur, t)
+    if (a.strokeWidth !== undefined && b.strokeWidth !== undefined && a.strokeWidth !== b.strokeWidth) {
+      base.strokeWidth = lerp(a.strokeWidth, b.strokeWidth, t)
     }
   }
   return base

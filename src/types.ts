@@ -105,6 +105,23 @@ export interface Shape {
   fontFamily?: string
   fontBold?: boolean
   fontItalic?: boolean
+  /** Numeric font weight (100..900). Overrides fontBold when set. */
+  fontWeight?: number
+  /** Extra letter spacing in pixels (tracking). */
+  letterSpacing?: number
+  /** Line height in pixels for multi-line text. */
+  lineHeight?: number
+  /** Horizontal text anchor within the shape's x position. */
+  textAlign?: 'left' | 'center' | 'right'
+  /** Canvas shadow / glow: color, blur radius and offset. */
+  shadowColor?: string
+  shadowBlur?: number
+  shadowOffsetX?: number
+  shadowOffsetY?: number
+  /** Canvas composite operation for the shape (e.g. screen, overlay, multiply, soft-light). */
+  blendMode?: string
+  /** Canvas filter (e.g. "blur(12px) brightness(1.2)"). */
+  filter?: string
   cornerRadius?: number
   innerRadius?: number
   sides?: number
@@ -196,6 +213,8 @@ export interface Project {
   layers: Layer[]
   library: LibraryItem[]
   backgroundImage?: BackgroundImageState | null
+  /** Optional project audio bed; persisted with the project so exports can remix it. */
+  audioTrack?: AudioTrackState | null
 }
 
 export interface Selection {

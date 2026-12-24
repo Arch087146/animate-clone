@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getBrush, smoothPoints } from '../brushes'
 import { drawBones, drawPointSelection, drawSelection, drawShape, drawShapeOutline, preloadImage } from '../draw'
 import { useStore } from '../store'
+import { fitStage, fitZoomFor } from '../stageFit'
 import { createShape, type Bone, type Layer, type Point, type Shape, uid } from '../types'
 import { distanceToSegment, findKeyframeIndex, getActiveKeyframe, getBonePoses, getRenderBones, getRenderShapes, pointInShape, shapeBounds } from '../utils'
 import { ToolOptions } from './ToolOptions'
@@ -204,6 +205,79 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
   const padDraftRef = useRef<Shape | null>(null)
   const padFrameRef = useRef<number | null>(null)
   const padHandlerRef = useRef<(input: PadInput) => void>(() => {})
+  const [vpSize, setVpSize] = useState({ width: 0, height: 0 })
+  const fitRef = useRef({ state, dispatch })
+  fitRef.current = { state, dispatch }
+
+  // Fit the artboard whenever a project opens or the workspace changes, so it never opens cropped on smaller screens.
+  const fitSignature = `${state.mode}|${project.name}|${project.width}x${project.height}|${project.totalFrames}`
+  useEffect(() => {
+    let cancelled = false
+    let second = 0
+    const run = () => {
+      if (cancelled) return
+      const cur = fitRef.current
+      fitStage(cur.dispatch, cur.state.project, cur.state.mode)
+    }
+    const first = requestAnimationFrame(() => { run(); second = requestAnimationFrame(run) })
+    return () => { cancelled = true; cancelAnimationFrame(first); cancelAnimationFrame(second) }
+  }, [fitSignature])
+
+  // Keep the artboard fitted when the window shrinks (but respect a deliberate zoom-in until the viewport changes).
+  useEffect(() => {
+    const vp = containerRef.current
+    if (!vp) return
+    const measure = () => {
+      const rect = vp.getBoundingClientRect()
+      setVpSize({ width: Math.round(rect.width), height: Math.round(rect.height) })
+      return rect
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') {
+      const onResize = () => {
+        const rect = measure()
+        const cur = fitRef.current
+        if (rect.width < 20 || rect.height < 20) return
+        const fit = fitZoomFor(cur.state.project, rect, cur.state.mode)
+        if (cur.state.zoom > fit + 0.005) fitStage(cur.dispatch, cur.state.project, cur.state.mode)
+      }
+      window.addEventListener('resize', onResize)
+      return () => window.removeEventListener('resize', onResize)
+    }
+    const ro = new ResizeObserver(() => {
+      const rect = measure()
+      const cur = fitRef.current
+      if (rect.width < 20 || rect.height < 20) return
+      const fit = fitZoomFor(cur.state.project, rect, cur.state.mode)
+      if (cur.state.zoom > fit + 0.005) fitStage(cur.dispatch, cur.state.project, cur.state.mode)
+    })
+    ro.observe(vp)
+    return () => ro.disconnect()
+  }, [])
+
+  const showRulers = state.showRulers && !compact && vpSize.width > 0
+  const rulerTicks = useMemo(() => {
+    if (!showRulers) return { h: [] as { key: number; px: number }[], v: [] as { key: number; px: number }[] }
+    const originX = (vpSize.width - project.width * zoom) / 2 + pan.x
+    const originY = (vpSize.height - project.height * zoom) / 2 + pan.y
+    const steps = [5, 10, 20, 50, 100, 200, 500, 1000, 2000]
+    const step = steps.find((n) => n * zoom >= 34) ?? 2000
+    const h: { key: number; px: number }[] = []
+    const minX = (18 - originX) / zoom
+    const maxX = (vpSize.width - originX) / zoom
+    for (let t = Math.ceil(minX / step) * step; t <= maxX; t += step) {
+      const px = originX + t * zoom - 18
+      if (px >= -1 && px <= vpSize.width) h.push({ key: t, px })
+    }
+    const v: { key: number; px: number }[] = []
+    const minY = (18 - originY) / zoom
+    const maxY = (vpSize.height - originY) / zoom
+    for (let t = Math.ceil(minY / step) * step; t <= maxY; t += step) {
+      const px = originY + t * zoom - 18
+      if (px >= -1 && px <= vpSize.height) v.push({ key: t, px })
+    }
+    return { h, v }
+  }, [showRulers, vpSize.width, vpSize.height, project.width, project.height, zoom, pan.x, pan.y])
 
   const flipMode = state.mode === 'flip' || state.mode === 'flipPaper'
   const backgroundSrc = flipMode ? project.backgroundImage?.src : undefined
@@ -1160,6 +1234,17 @@ export function Stage({ compact = false, showGrid, showBones }: { compact?: bool
       {!compact && state.showToolOptions && <ToolOptions />}
 
       <div className="stage-viewport" ref={containerRef}>
+        {showRulers && (
+          <>
+            <div className="ruler ruler-h" aria-hidden="true">
+              {rulerTicks.h.map((tick) => <span key={tick.key} className="ruler-tick" style={{ left: tick.px }} />)}
+            </div>
+            <div className="ruler ruler-v" aria-hidden="true">
+              {rulerTicks.v.map((tick) => <span key={tick.key} className="ruler-tick" style={{ top: tick.px }} />)}
+            </div>
+            <div className="ruler-corner" aria-hidden="true" />
+          </>
+        )}
         <div
           className="stage-wrap"
           style={{

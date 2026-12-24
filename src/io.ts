@@ -132,6 +132,16 @@ export function normalizeProject(raw: unknown): Project {
     } as Layer
   })
 
+  const rawAudio = data.audioTrack && typeof data.audioTrack === 'object' ? data.audioTrack as Record<string, any> : null
+  const audioTrack = rawAudio && typeof rawAudio.src === 'string' && rawAudio.src ? {
+    src: rawAudio.src,
+    name: typeof rawAudio.name === 'string' && rawAudio.name ? rawAudio.name : 'Audio',
+    duration: Math.max(0, finite(rawAudio.duration, 0, 0, 86400)),
+    volume: Math.min(1, Math.max(0, finite(rawAudio.volume, 0.8, 0, 1))),
+    muted: !!rawAudio.muted,
+    startFrame: Math.round(finite(rawAudio.startFrame, 0, 0, Math.max(0, totalFrames - 1))),
+  } : null
+
   return {
     ...data,
     name: typeof data.name === 'string' && data.name ? data.name : 'Untitled',
@@ -142,6 +152,7 @@ export function normalizeProject(raw: unknown): Project {
     backgroundColor,
     layers,
     library: Array.isArray(data.library) ? data.library : [],
+    audioTrack,
   } as Project
 }
 

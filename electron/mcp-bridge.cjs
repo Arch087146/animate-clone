@@ -251,6 +251,11 @@ function createMcpBridge({
           })
         })
         next.on('clientError', (_err, socket) => socket.destroy())
+        // Long exports can render for many minutes; do not let Node's default
+        // 5-minute request timeout cut the response off mid-export.
+        next.requestTimeout = 0
+        next.headersTimeout = 60_000
+        next.keepAliveTimeout = 65_000
         try {
           await listen(next, candidate, HOST)
           server = next

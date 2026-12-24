@@ -37,7 +37,7 @@ function invokeRenderer(name, args) {
     const timer = setTimeout(() => {
       pendingMcp.delete(id)
       reject(new Error(`MCP tool ${name} timed out`))
-    }, 10 * 60 * 1000)
+    }, 30 * 60 * 1000)
     pendingMcp.set(id, { resolve, reject, timer })
     try {
       win.webContents.send('mcp:request', { id, name, args })
@@ -129,8 +129,8 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1600,
     height: 980,
-    minWidth: 1080,
-    minHeight: 680,
+    minWidth: 960,
+    minHeight: 600,
     frame: false,
     backgroundColor: '#d4d4d4',
     icon: path.join(__dirname, '..', 'icon.png'),
@@ -138,6 +138,8 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
+      // Long MCP exports keep rendering while the window is in the background.
+      backgroundThrottling: false,
     },
   })
 
@@ -241,22 +243,52 @@ const EXPORT_FORMATS = {
   apng: { ext: 'png', name: 'Animated PNG', mime: 'image/png' },
 }
 
-function ffmpegArgs(format, payload, inputPattern, output) {
+function ffmpegArgs(format, payload, inputPattern, output, audioFile = null) {
   const q = Math.max(0, Math.min(100, payload.quality ?? 85))
   const h264Crf = Math.round(40 - q * 0.24)
   const vp9Crf = Math.round(45 - q * 0.35)
   const mpegQ = Math.round(31 - q * 0.29)
+  const preset = q >= 90 ? 'slow' : 'medium'
+  const withAudio = Boolean(audioFile) && ['mp4', 'mkv', 'mov', 'webm'].includes(format)
   const base = ['-y', '-framerate', String(payload.fps || 24), '-i', inputPattern]
+  const audioArgs = []
+  if (withAudio) {
+    const delayMs = Math.max(0, Math.round((payload.audioDelaySeconds || 0) * 1000))
+    const volume = Math.max(0, Math.min(4, payload.audioVolume ?? 1))
+    base.push('-i', audioFile)
+    // Ensure the mix survives even when the audio track is shorter than the
+    // timeline (apad) and trim any tail at the end of the video (-t below).
+    base.push('-filter_complex', `[1:a]volume=${volume.toFixed(3)},adelay=${delayMs}|${delayMs},apad=whole_dur=${Math.max(0.01, (payload.totalSeconds || 0))}[aud]`)
+    audioArgs.push('-map', '0:v:0', '-map', '[aud]')
+  }
 
   switch (format) {
     case 'mp4':
-      return [...base, '-c:v', 'libx264', '-preset', 'medium', '-crf', String(h264Crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', output]
+      return [
+        ...base, '-c:v', 'libx264', '-preset', preset, '-crf', String(h264Crf), '-pix_fmt', 'yuv420p',
+        ...(q >= 90 ? ['-tune', 'film'] : []), ...audioArgs,
+        ...(withAudio ? ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000'] : []),
+        ...(withAudio && payload.totalSeconds ? ['-t', String(payload.totalSeconds)] : []),
+        '-movflags', '+faststart', output,
+      ]
     case 'mkv':
-      return [...base, '-c:v', 'libx264', '-preset', 'medium', '-crf', String(h264Crf), '-pix_fmt', 'yuv420p', output]
+      return [
+        ...base, '-c:v', 'libx264', '-preset', preset, '-crf', String(h264Crf), '-pix_fmt', 'yuv420p', ...audioArgs,
+        ...(withAudio ? ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', ...(payload.totalSeconds ? ['-t', String(payload.totalSeconds)] : [])] : []),
+        output,
+      ]
     case 'mov':
-      return [...base, '-c:v', 'libx264', '-preset', 'medium', '-crf', String(h264Crf), '-pix_fmt', 'yuv420p', output]
+      return [
+        ...base, '-c:v', 'libx264', '-preset', preset, '-crf', String(h264Crf), '-pix_fmt', 'yuv420p', ...audioArgs,
+        ...(withAudio ? ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', ...(payload.totalSeconds ? ['-t', String(payload.totalSeconds)] : [])] : []),
+        output,
+      ]
     case 'webm':
-      return [...base, '-c:v', 'libvpx-vp9', '-crf', String(vp9Crf), '-b:v', '0', '-row-mt', '1', '-pix_fmt', 'yuv420p', output]
+      return [
+        ...base, '-c:v', 'libvpx-vp9', '-crf', String(vp9Crf), '-b:v', '0', '-row-mt', '1', '-pix_fmt', 'yuv420p', ...audioArgs,
+        ...(withAudio ? ['-c:a', 'libopus', '-b:a', '160k', ...(payload.totalSeconds ? ['-t', String(payload.totalSeconds)] : [])] : []),
+        output,
+      ]
     case 'avi':
       return [...base, '-c:v', 'mpeg4', '-q:v', String(mpegQ), '-pix_fmt', 'yuv420p', output]
     case 'gif':
@@ -342,16 +374,38 @@ ipcMain.handle('export:video', async (event, payload) => {
 
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'animate-export-'))
   try {
+    // Video formats use fast JPEG intermediates; PNG sequences stay lossless.
+    const frameExt = payload.frameFormat === 'jpeg' ? 'jpg' : 'png'
     for (let i = 0; i < frames.length; i++) {
-      await fsp.writeFile(path.join(tmp, `frame_${String(i).padStart(5, '0')}.png`), Buffer.from(frames[i]))
+      await fsp.writeFile(path.join(tmp, `frame_${String(i).padStart(5, '0')}.${frameExt}`), Buffer.from(frames[i]))
+    }
+    // Optional audio bed: decode a data URL (from the project audio track)
+    // into a real file so FFmpeg can mux it with the rendered frames.
+    let audioFile = null
+    const audioSrc = typeof payload.audioSrc === 'string' ? payload.audioSrc : ''
+    if (audioSrc.startsWith('data:')) {
+      const comma = audioSrc.indexOf(',')
+      const header = comma > 5 ? audioSrc.slice(5, comma) : ''
+      const mime = header.split(';')[0].trim().toLowerCase()
+      const extByMime = {
+        'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3',
+        'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/opus': 'opus',
+        'audio/webm': 'webm', 'audio/flac': 'flac',
+      }
+      audioFile = path.join(tmp, `audio.${extByMime[mime] || 'bin'}`)
+      await fsp.writeFile(audioFile, Buffer.from(audioSrc.slice(comma + 1), 'base64'))
     }
     const stagedOutput = path.join(tmp, `output.${spec.ext}`)
-    const args = ffmpegArgs(format, payload, path.join(tmp, 'frame_%05d.png'), stagedOutput)
+    const exportPayload = {
+      ...payload,
+      totalSeconds: frames.length / Math.max(1, payload.fps || 24),
+    }
+    const args = ffmpegArgs(format, exportPayload, path.join(tmp, `frame_%05d.${frameExt}`), stagedOutput, audioFile)
     const seconds = frames.length / Math.max(1, payload.fps || 24)
     await runFFmpeg(ffmpegPath(), args, seconds, event.sender)
     // Only overwrite the user's chosen file after encoding succeeds.
     await fsp.copyFile(stagedOutput, output)
-    return { cancelled: false, path: output }
+    return { cancelled: false, path: output, audioIncluded: Boolean(audioFile && ['mp4', 'mkv', 'mov', 'webm'].includes(format)) }
   } catch (err) {
     console.error('[animate] export failed:', err.message)
     return { cancelled: false, message: err.message }

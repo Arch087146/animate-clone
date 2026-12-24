@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fitStage } from '../stageFit'
 import { BRUSHES, brushCategory, getBrush } from '../brushes'
 import { Icon } from '../Icon'
 import { addPose } from '../poseActions'
@@ -380,7 +381,7 @@ export function FlipMode() {
             <i />
           </div>
           <div className="flip-stage-dots" aria-hidden="true"><i /><i /></div>
-          <button className="flip-zoom" title="Fit the paper" onClick={() => { dispatch({ type: 'SET_ZOOM', zoom: 1 }); dispatch({ type: 'SET_PAN', pan: { x: 0, y: 0 } }) }}>
+          <button className="flip-zoom" title="Fit the paper" onClick={() => fitStage(dispatch, project, state.mode)}>
             <span className="flip-zoom-chevron"><Icon name="chevronUp" size={12} /></span>
             <span>{Math.round(state.zoom * 100)}<small>%</small></span>
           </button>

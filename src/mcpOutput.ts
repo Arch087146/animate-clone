@@ -1,5 +1,5 @@
 import { drawBackgroundPicture, drawBones, drawShape } from './draw'
-import { captureFrames, type ExportOptions, type VideoFormat } from './exportVideo'
+import { captureFrames, videoFrameFormat, type ExportOptions, type VideoFormat } from './exportVideo'
 import { buildAnimationHTML } from './io'
 import {
   clamp,
@@ -100,11 +100,10 @@ async function toolRenderFrame(api: McpApi, args: McpArgs) {
   if (typeof args.outputPath === 'string' && args.outputPath.trim()) {
     const ext = isJpeg ? '.jpg' : '.png'
     const file = withExtension(args.outputPath.trim(), ext)
-    const encoded = isJpeg ? dataUrl : imageBase64
     const saved = await requireElectron().mcpFsWrite({
       path: file,
-      data: encoded,
-      encoding: isJpeg ? 'utf8' : 'base64',
+      data: imageBase64,
+      encoding: 'base64',
     })
     result.savedPath = saved.path
     result.bytes = saved.bytes
@@ -272,6 +271,11 @@ async function toolExport(api: McpApi, args: McpArgs) {
   const size = evenSize(project, scale)
   const output = format === 'pngseq' ? rawOutput : withExtension(rawOutput, FORMAT_EXT[format])
   const frames = await captureFrames(project, options, () => undefined)
+  // Video exports mix in the project audio track unless the caller opts out.
+  const audioState = (state as any).audioTrack
+  const includeAudio = args.audio !== false
+    && format !== 'gif' && format !== 'apng' && format !== 'avi' && format !== 'pngseq'
+    && Boolean(audioState?.src) && !audioState?.muted
   const result = await electron.exportVideo({
     name: project.name,
     format,
@@ -281,8 +285,14 @@ async function toolExport(api: McpApi, args: McpArgs) {
     quality,
     scale,
     loop,
+    frameFormat: videoFrameFormat(format as VideoFormat),
     frames,
     outputPath: output,
+    ...(includeAudio ? {
+      audioSrc: audioState.src,
+      audioVolume: audioState.volume ?? 1,
+      audioDelaySeconds: (audioState.startFrame ?? 0) / Math.max(1, project.fps),
+    } : {}),
   })
   if (result.cancelled) throw new Error(`Export was cancelled (no output written for ${rawOutput})`)
   if (result.message) throw new Error(result.message)
@@ -299,6 +309,7 @@ async function toolExport(api: McpApi, args: McpArgs) {
     loop,
     includeBones,
     projectName: project.name,
+    audioIncluded: Boolean(result.audioIncluded),
   }
   if (format === 'pngseq') {
     base.frameCount = frames.length

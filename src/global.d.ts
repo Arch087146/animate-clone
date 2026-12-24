@@ -8,13 +8,18 @@ interface ExportVideoPayload {
   scale: number
   loop: number
   frames: ArrayBuffer[]
+  frameFormat?: 'png' | 'jpeg'
   outputPath?: string
+  audioSrc?: string
+  audioVolume?: number
+  audioDelaySeconds?: number
 }
 
 interface ExportVideoResult {
   cancelled: boolean
   path?: string
   message?: string
+  audioIncluded?: boolean
 }
 
 interface McpConfigInfo {

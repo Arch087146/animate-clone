@@ -55,15 +55,26 @@ const SHAPE_FIELD_KEYS = new Set([
   'id', 'name', 'type', 'x', 'y', 'width', 'height', 'rotation', 'fill', 'stroke', 'strokeWidth',
   'opacity', 'visible', 'locked', 'points', 'imageSrc', 'text', 'fontSize', 'fontFamily', 'fontBold',
   'fontItalic', 'cornerRadius', 'innerRadius', 'sides', 'closed', 'boneId', 'flipX', 'flipY', 'brush',
+  'fontWeight', 'letterSpacing', 'lineHeight', 'textAlign', 'shadowColor', 'shadowBlur', 'shadowOffsetX',
+  'shadowOffsetY', 'blendMode', 'filter',
 ])
 
 const SHAPE_NUMBER_KEYS = new Set([
   'x', 'y', 'width', 'height', 'rotation', 'strokeWidth', 'opacity', 'fontSize', 'cornerRadius', 'innerRadius', 'sides',
+  'fontWeight', 'letterSpacing', 'lineHeight', 'shadowBlur', 'shadowOffsetX', 'shadowOffsetY',
 ])
 const SHAPE_BOOLEAN_KEYS = new Set([
   'visible', 'locked', 'closed', 'fontBold', 'fontItalic', 'flipX', 'flipY',
 ])
-const SHAPE_STRING_KEYS = new Set(['name', 'fill', 'stroke', 'imageSrc', 'text', 'fontFamily'])
+const SHAPE_STRING_KEYS = new Set([
+  'name', 'fill', 'stroke', 'imageSrc', 'text', 'fontFamily', 'shadowColor', 'blendMode', 'filter', 'textAlign',
+])
+const BLEND_MODES = new Set([
+  'normal', 'source-over', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn',
+  'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity', 'lighter',
+  'add', 'plus-lighter', 'light', 'copy', 'destination-over', 'destination-out', 'source-atop',
+])
+const TEXT_ALIGNS = new Set(['left', 'center', 'right', 'start', 'end'])
 
 function badValue(label: string, expectation: string): never {
   throw new Error(`${label} ${expectation}`)
@@ -142,6 +153,9 @@ function sanitizeShapeFields(raw: unknown, options: { allowId?: boolean; label?:
       else if (key === 'cornerRadius') result[key] = Math.max(0, n)
       else if (key === 'innerRadius') result[key] = clamp(n, 0.02, 0.98)
       else if (key === 'sides') result[key] = clampInt(n, 3, 120)
+      else if (key === 'fontWeight') result[key] = clampInt(n, 100, 900)
+      else if (key === 'shadowBlur') result[key] = Math.max(0, n)
+      else if (key === 'lineHeight') result[key] = Math.max(1, n)
       else result[key] = n
     } else if (SHAPE_BOOLEAN_KEYS.has(key)) {
       if (typeof value !== 'boolean') badValue(`${label}.${key}`, 'must be a boolean')
@@ -149,7 +163,18 @@ function sanitizeShapeFields(raw: unknown, options: { allowId?: boolean; label?:
     } else if (SHAPE_STRING_KEYS.has(key)) {
       if (typeof value !== 'string') badValue(`${label}.${key}`, 'must be a string')
       if (key === 'name' && !value.trim()) badValue(`${label}.name`, 'cannot be empty')
-      result[key] = value
+      if (key === 'blendMode') {
+        const mode = value.trim().toLowerCase()
+        if (mode && !BLEND_MODES.has(mode)) {
+          throw new Error(`${label}.blendMode "${value}" is not supported. Use one of: ${[...BLEND_MODES].join(', ')}`)
+        }
+        result[key] = mode === 'normal' ? '' : mode
+      } else if (key === 'textAlign') {
+        if (!TEXT_ALIGNS.has(value)) throw new Error(`${label}.textAlign must be one of: ${[...TEXT_ALIGNS].join(', ')}`)
+        result[key] = value
+      } else {
+        result[key] = value
+      }
     }
   }
   return result as Partial<Shape>
@@ -204,8 +229,9 @@ async function toolAddShape(api: McpApi, args: McpArgs) {
   const raw: Record<string, unknown> = { type: args.type }
   const directKeys = [
     'name', 'x', 'y', 'width', 'height', 'rotation', 'fill', 'stroke', 'strokeWidth', 'opacity', 'visible', 'locked',
-    'points', 'closed', 'text', 'fontSize', 'fontFamily', 'fontBold', 'fontItalic', 'cornerRadius', 'innerRadius',
-    'sides', 'brush', 'imageSrc', 'boneId', 'flipX', 'flipY',
+    'points', 'closed', 'text', 'fontSize', 'fontFamily', 'fontBold', 'fontItalic', 'fontWeight', 'letterSpacing',
+    'lineHeight', 'textAlign', 'shadowColor', 'shadowBlur', 'shadowOffsetX', 'shadowOffsetY', 'blendMode', 'filter',
+    'cornerRadius', 'innerRadius', 'sides', 'brush', 'imageSrc', 'boneId', 'flipX', 'flipY',
   ]
   for (const key of directKeys) {
     if (key in args && args[key] !== undefined) raw[key] = args[key]

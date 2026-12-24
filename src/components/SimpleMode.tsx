@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fitStage as fitStageToWindow } from '../stageFit'
 import type { CSSProperties } from 'react'
 import { BRUSHES, BRUSH_CATEGORIES, brushCategory, getBrush } from '../brushes'
 import { drawShape } from '../draw'
@@ -228,8 +229,7 @@ export function SimpleMode() {
   }
 
   const fitStage = () => {
-    dispatch({ type: 'SET_ZOOM', zoom: 1 })
-    dispatch({ type: 'SET_PAN', pan: { x: 0, y: 0 } })
+    fitStageToWindow(dispatch, project, state.mode)
   }
 
   const patchShape = (patch: Partial<Shape>) => {
